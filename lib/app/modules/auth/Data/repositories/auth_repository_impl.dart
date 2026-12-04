@@ -1,4 +1,4 @@
-import '../../domain/repositories/auth_repository.dart';
+import '../../../auth/domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
 import '../models/logout_request.dart';
 

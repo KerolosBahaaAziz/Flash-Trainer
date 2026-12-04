@@ -2,8 +2,8 @@ import 'package:get/get.dart';
 
 import '../../../data/network/dio_client.dart';
 import '../controller/auth_controller.dart';
-import '../data/datasources/auth_remote_datasource.dart';
-import '../data/repositories/auth_repository_impl.dart';
+import '../../auth/data/datasources/auth_remote_datasource.dart';
+import '../../auth/data/repositories/auth_repository_impl.dart';
 import '../domain/repositories/auth_repository.dart';
 import '../domain/usecases/logout_usecase.dart';
 

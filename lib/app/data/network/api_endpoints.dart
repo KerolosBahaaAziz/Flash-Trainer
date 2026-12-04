@@ -1,7 +1,7 @@
 class ApiEndpoints {
   ApiEndpoints._();
 
-  static const String baseUrl = 'https://your-api.com/';
+  static const String baseUrl = 'localhost:3000/docs';
 
   static const String register = 'api/v1/auth/register';
   static const String login = 'api/v1/auth/login';
