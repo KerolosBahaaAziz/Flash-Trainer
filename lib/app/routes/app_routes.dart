@@ -6,6 +6,7 @@ abstract class Routes {
   static const HOME = _Paths.HOME;
   static const TRAINING = _Paths.TRAINING;
   static const HISTROY = _Paths.HISTROY;
+  static const LOGIN = _Paths.LOGIN;
 }
 
 abstract class _Paths {
@@ -13,4 +14,5 @@ abstract class _Paths {
   static const HOME = '/home';
   static const TRAINING = '/training';
   static const HISTROY = '/histroy';
+  static const LOGIN = '/login';
 }
