@@ -53,7 +53,6 @@ class AuthController extends GetxController {
 
       // 4. Navigate only after successful deletion
       Get.offAllNamed(Routes.LOGIN);
-
     } catch (e) {
       Get.snackbar(
         'Error',

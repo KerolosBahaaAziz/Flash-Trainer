@@ -18,7 +18,8 @@ class ApiException implements Exception {
     }
 
     return ApiException(
-      message: message ?? error.message ?? 'Something went wrong. Please try again.',
+      message:
+          message ?? error.message ?? 'Something went wrong. Please try again.',
       statusCode: error.response?.statusCode,
       code: code,
     );
