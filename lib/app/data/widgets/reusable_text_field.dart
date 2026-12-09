@@ -56,7 +56,8 @@ class ReusableTextField extends StatelessWidget {
             ),
           Expanded(
             child: Container(
-              margin: EdgeInsets.only(left: hasLeadingWidget ? 10.w : 15.w, right: 10.w),
+              margin: EdgeInsets.only(
+                  left: hasLeadingWidget ? 10.w : 15.w, right: 10.w),
               child: TextField(
                 controller: controller,
                 autocorrect: false,

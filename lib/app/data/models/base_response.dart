@@ -1,4 +1,3 @@
-
 class BaseResponse {
   final bool success;
   final dynamic data;

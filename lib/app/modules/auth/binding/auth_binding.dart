@@ -70,8 +70,7 @@ class AuthBinding extends Bindings {
         registerUseCase: Get.find<RegisterUseCase>(),
         loginUseCase: Get.find<LoginUseCase>(),
         forgetPasswordUseCase: Get.find<ForgetPasswordUseCase>(),
-        sendEmailVerificationUseCase:
-            Get.find<SendEmailVerificationUseCase>(),
+        sendEmailVerificationUseCase: Get.find<SendEmailVerificationUseCase>(),
       ),
       fenix: true,
     );

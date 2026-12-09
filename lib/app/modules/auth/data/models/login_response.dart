@@ -20,7 +20,8 @@ class LoginResponse {
     final u = data['user'] as Map<String, dynamic>;
     final t = data['tokens'] as Map<String, dynamic>;
     final meta = json['meta'] as Map<String, dynamic>?;
-    DateTime? date(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
+    DateTime? date(dynamic v) =>
+        v == null ? null : DateTime.tryParse(v.toString());
 
     return LoginResponse(
       user: AuthUser(
