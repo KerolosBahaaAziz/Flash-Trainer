@@ -1,3 +1,4 @@
+
 class LogoutRequest {
   const LogoutRequest({required this.refreshToken});
 

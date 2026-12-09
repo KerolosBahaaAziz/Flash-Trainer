@@ -2,32 +2,78 @@ import 'package:get/get.dart';
 
 import '../../../data/network/dio_client.dart';
 import '../controller/auth_controller.dart';
-import '../../auth/data/datasources/auth_remote_datasource.dart';
-import '../../auth/data/repositories/auth_repository_impl.dart';
+import '../data/datasources/auth_remote_datasource.dart';
+import '../data/repositories/auth_repository_impl.dart';
 import '../domain/repositories/auth_repository.dart';
+import '../domain/usecases/forget_password_usecase.dart';
+import '../domain/usecases/login_usecase.dart';
 import '../domain/usecases/logout_usecase.dart';
+import '../domain/usecases/register_usecase.dart';
+import '../domain/usecases/send_email_verification_usecase.dart';
 
 class AuthBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<DioClient>(() => DioClient());
+    // Network
+    if (!Get.isRegistered<DioClient>()) {
+      Get.lazyPut<DioClient>(() => DioClient(), fenix: true);
+    }
 
+    // Data Source
     Get.lazyPut<AuthRemoteDataSource>(
-      () => AuthRemoteDataSource(client: Get.find<DioClient>()),
+      () => AuthRemoteDataSource(
+        client: Get.find<DioClient>(),
+      ),
+      fenix: true,
     );
 
+    // Repository
     Get.lazyPut<AuthRepository>(
       () => AuthRepositoryImpl(
         remoteDataSource: Get.find<AuthRemoteDataSource>(),
       ),
+      fenix: true,
     );
 
+    // Use Cases
     Get.lazyPut<LogoutUseCase>(
       () => LogoutUseCase(Get.find<AuthRepository>()),
+      fenix: true,
     );
 
+    Get.lazyPut<RegisterUseCase>(
+      () => RegisterUseCase(Get.find<AuthRepository>()),
+      fenix: true,
+    );
+
+    Get.lazyPut<LoginUseCase>(
+      () => LoginUseCase(Get.find<AuthRepository>()),
+      fenix: true,
+    );
+
+    Get.lazyPut<ForgetPasswordUseCase>(
+      () => ForgetPasswordUseCase(Get.find<AuthRepository>()),
+      fenix: true,
+    );
+
+    Get.lazyPut<SendEmailVerificationUseCase>(
+      () => SendEmailVerificationUseCase(
+        Get.find<AuthRepository>(),
+      ),
+      fenix: true,
+    );
+
+    // Controller
     Get.lazyPut<AuthController>(
-      () => AuthController(logoutUseCase: Get.find<LogoutUseCase>()),
+      () => AuthController(
+        logoutUseCase: Get.find<LogoutUseCase>(),
+        registerUseCase: Get.find<RegisterUseCase>(),
+        loginUseCase: Get.find<LoginUseCase>(),
+        forgetPasswordUseCase: Get.find<ForgetPasswordUseCase>(),
+        sendEmailVerificationUseCase:
+            Get.find<SendEmailVerificationUseCase>(),
+      ),
+      fenix: true,
     );
   }
 }
