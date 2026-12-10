@@ -9,6 +9,9 @@ class ReusableTextField extends StatelessWidget {
   final bool isPassword;
   final TextInputType keyboardType;
   final Function(String)? onChanged;
+  final TextEditingController? controller;
+  final Widget? suffixIcon;
+  final IconData? prefixIcon;
 
   const ReusableTextField({
     super.key,
@@ -19,12 +22,17 @@ class ReusableTextField extends StatelessWidget {
     this.isPassword = false,
     this.keyboardType = TextInputType.text,
     this.onChanged,
+    this.controller,
+    this.suffixIcon,
+    this.prefixIcon,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bool hasLeadingWidget = withImage || prefixIcon != null;
+
     return Container(
-      margin: EdgeInsets.only(top: 10.h, bottom: 20.h),
+      margin: EdgeInsets.only(top: 8.h, bottom: 12.h),
       width: width.w,
       height: 50.h,
       decoration: BoxDecoration(
@@ -33,58 +41,46 @@ class ReusableTextField extends StatelessWidget {
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          withImage
-              ? Container(
-                  width: 16.w,
-                  height: 16.h,
-                  margin: EdgeInsets.only(left: 17.w),
-                  child: Image(image: AssetImage(imageName!)),
-                )
-              : Container(),
-          Container(
-            margin: EdgeInsets.only(top: 15.w),
-            width: withImage ? 270.w : 290.w,
-            height: 50.h,
-            child: TextField(
-              autocorrect: false,
-              obscureText: isPassword ? true : false,
-              keyboardType: keyboardType,
-              onChanged: onChanged,
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 14.sp,
-              ),
-              decoration: InputDecoration(
-                hintText: hintText,
-                hintStyle: const TextStyle(
+          if (withImage && imageName != null)
+            Container(
+              width: 16.w,
+              height: 16.h,
+              margin: EdgeInsets.only(left: 15.w),
+              child: Image(image: AssetImage(imageName!)),
+            )
+          else if (prefixIcon != null)
+            Container(
+              margin: EdgeInsets.only(left: 15.w),
+              child: Icon(prefixIcon, color: Colors.grey.shade600, size: 20.sp),
+            ),
+          Expanded(
+            child: Container(
+              margin: EdgeInsets.only(
+                  left: hasLeadingWidget ? 10.w : 15.w, right: 10.w),
+              child: TextField(
+                controller: controller,
+                autocorrect: false,
+                obscureText: isPassword,
+                keyboardType: keyboardType,
+                onChanged: onChanged,
+                style: TextStyle(
                   color: Colors.black,
+                  fontSize: 14.sp,
                 ),
-                border: const OutlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Colors.transparent,
+                decoration: InputDecoration(
+                  hintText: hintText,
+                  hintStyle: TextStyle(
+                    color: Colors.grey.shade500,
+                    fontSize: 14.sp,
                   ),
-                ),
-                enabledBorder: const OutlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Colors.transparent,
-                  ),
-                ),
-                focusedBorder: const OutlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Colors.transparent,
-                  ),
-                ),
-                errorBorder: const OutlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Colors.transparent,
-                  ),
-                ),
-                disabledBorder: const OutlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Colors.transparent,
-                  ),
+                  suffixIcon: suffixIcon,
+                  contentPadding: EdgeInsets.symmetric(vertical: 12.h),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
                 ),
               ),
             ),

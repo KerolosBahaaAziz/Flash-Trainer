@@ -29,4 +29,32 @@ class AppStrings {
   static const String history = "History";
   static const String trainingCount = "Training count";
   static const String day = "day";
+
+  // Auth Strings
+  static const String register = "Register";
+  static const String createAccount = "Create Account";
+  static const String fullName = "Full Name";
+  static const String enterFullName = "Enter Full Name";
+  static const String username = "Username";
+  static const String enterUsername = "Enter Username";
+  static const String email = "Email";
+  static const String enterEmail = "Enter Email";
+  static const String phone = "Phone Number";
+  static const String enterPhone = "Enter Phone Number";
+  static const String password = "Password";
+  static const String enterPassword = "Enter Password";
+  static const String confirmPassword = "Confirm Password";
+  static const String enterConfirmPassword = "Re-enter Password";
+  static const String alreadyHaveAccount = "Already have an account?";
+  static const String login = "Login";
+  static const String welcomeBack = "Welcome Back";
+  static const String signInSubtitle = "Sign in to continue to Flash Trainer";
+  static const String emailOrUsername = "Email or Username";
+  static const String enterEmailOrUsername = "Enter Email or Username";
+  static const String dontHaveAccount = "Don't have an account?";
+  static const String forgetPassword = "Forgot Password?";
+  static const String resetPassword = "Reset Password";
+  static const String sendResetLink = "Send Reset Link";
+  static const String forgetPasswordSubtitle =
+      "Enter your email address and we'll send you instructions to reset your password.";
 }
