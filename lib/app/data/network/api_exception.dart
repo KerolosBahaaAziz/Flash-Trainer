@@ -33,8 +33,34 @@ class ApiException implements Exception {
           fallbackMessage: exception.message);
     }
     return ApiException(
-        message: exception.message ?? 'Something went wrong. Please try again.',
+        message: _describe(exception),
         statusCode: exception.response?.statusCode);
+  }
+
+  /// A readable reason for a failure that has no JSON error body, e.g. the
+  /// server was unreachable or the request timed out.
+  static String _describe(DioException exception) {
+    switch (exception.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
+        return 'The server took too long to respond. Please try again.';
+      case DioExceptionType.connectionError:
+        return "Can't reach the server. Check your connection and that the "
+            'backend is running.';
+      case DioExceptionType.badCertificate:
+        return 'Secure connection to the server failed.';
+      case DioExceptionType.badResponse:
+        return 'Server error (${exception.response?.statusCode}). '
+            'Please try again.';
+      case DioExceptionType.cancel:
+        return 'Request cancelled.';
+      case DioExceptionType.unknown:
+        return exception.message ??
+            exception.error?.toString() ??
+            'Something went wrong. Please try again.';
+    }
   }
 
   factory ApiException.fromJson(Map<String, dynamic> json,
@@ -62,6 +88,15 @@ class ApiException implements Exception {
       requestId: meta['requestId']?.toString(),
     );
   }
+
+  /// The message plus each invalid field the backend reported, so a
+  /// `VALIDATION_FAILED` toast says which field is wrong and why.
   @override
-  String toString() => message;
+  String toString() {
+    final lines = details
+        .map((d) => d.message ?? d.code)
+        .whereType<String>()
+        .where((m) => m.isNotEmpty);
+    return lines.isEmpty ? message : '$message\n${lines.join('\n')}';
+  }
 }
