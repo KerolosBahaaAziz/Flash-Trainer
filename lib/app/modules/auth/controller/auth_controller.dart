@@ -166,7 +166,8 @@ class AuthController extends GetxController {
 
       // Navigate to Home screen
       Get.offAllNamed(Routes.HOME);
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('[AUTH] login failed: $e\n$st');
       AppErrorMsg.toastError(
         msg: e.toString().replaceFirst('Exception: ', ''),
       );
@@ -205,7 +206,8 @@ class AuthController extends GetxController {
       AppErrorMsg.toastSuccess(msg: message);
       forgetPasswordEmailController.clear();
       Get.back();
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('[AUTH] forget password failed: $e\n$st');
       AppErrorMsg.toastError(
         msg: e.toString().replaceFirst('Exception: ', ''),
       );
@@ -305,7 +307,8 @@ class AuthController extends GetxController {
 
       // Navigate to Home screen
       Get.offAllNamed(Routes.HOME);
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('[AUTH] register failed: $e\n$st');
       AppErrorMsg.toastError(
         msg: e.toString().replaceFirst('Exception: ', ''),
       );

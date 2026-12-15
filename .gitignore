@@ -11,7 +11,7 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
-
+.docs/
 # IntelliJ related
 *.iml
 *.ipr
@@ -47,3 +47,8 @@ app.*.map.json
 # Local working notes (not shared)
 PLAN.md
 Results.md
+
+# Spec Kit (local only, not shared)
+.specify/
+.claude/skills/speckit-*/
+specs/
