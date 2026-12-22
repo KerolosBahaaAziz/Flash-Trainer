@@ -8,4 +8,8 @@ class AppKeys {
   static const String wrongTouchRole = "2a01";
   static const String rightTouchRole = "2aa6";
   static const String averageTimeRole = "0bd5ae6c-a3f8-4343-93af-0fb146b0c17e";
+
+  // secure storage keys for the signed-in session
+  static const String accessToken = 'accessToken';
+  static const String refreshToken = 'refreshToken';
 }
