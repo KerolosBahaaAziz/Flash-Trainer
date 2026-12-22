@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Network access for the backend API. Debug and profile builds get it from their own
+         manifests; release builds only read this one. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <!-- Tell Google Play Store that your app uses Bluetooth LE
              Set android:required="true" if bluetooth is necessary -->
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false"/>
@@ -25,6 +29,20 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Email links (verify email, reset password) are handled by the app_links
+                 package in Dart, so Flutter's built-in deep linking is turned off:
+                 it would drop the link type, which the backend puts in the host. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
+            <!-- flashtrainer://verify-email?token=... and flashtrainer://reset-password?token=...
+                 Only these two hosts open the app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="flashtrainer"/>
+                <data android:host="verify-email"/>
+                <data android:host="reset-password"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
