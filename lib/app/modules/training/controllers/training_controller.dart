@@ -22,11 +22,48 @@ class TrainingController extends GetxController {
   final users = <Users>[].obs;
   final podsFirstTime = <int>[].obs;
   final podsSecondTime = <int>[].obs;
-  final allPodsSelected = <int>[].obs;
+  final allPodsSelected = <int>[1, 2, 3, 4].obs;
   final name = "".obs;
-  final time = "".obs;
+  final time = "30".obs;
   final trainingTime = 0.obs;
   final trainingMsg = "".obs;
+
+  // MARK: Training Setup Flow (4 Screens) State
+  final currentStep = 1
+      .obs; // 1: Grouping, 2: Training Mode, 3: Sensing & Timing, 4: Type Settings
+
+  // Screen 1: Grouping
+  final activePodsCount = 4.obs;
+
+  // Screen 2: Training Mode ('All at once', 'Focus', 'Home base', 'Sequence')
+  final selectedTrainingMode = 'Sequence'.obs;
+
+  // Screen 3: Sensing & Timing
+  final sensingMethod = 'Touch'.obs; // 'Touch', 'Distance', 'Hit'
+  final trainingTimeController = TextEditingController(text: "30");
+  final trainingTimeUnit = 'sec'.obs; // 'sec' or 'min'
+  final onActOffController =
+      TextEditingController(text: "0.5"); // Always in seconds (sec)
+  final onTimeOffDuration =
+      '2.0s'.obs; // '1.0s', '2.0s', '3.0s', '5.0s', 'None'
+  final sequencePattern = 'Random'.obs; // 'Random', 'Sequential'
+
+  // Screen 4: Mode Specific Settings
+  // Home base
+  final homePodIndex = 1.obs;
+  final homePodColor = 'Blue'.obs;
+  final targetPodColor = 'Green'.obs;
+
+  // Focus
+  final focusTargetColor = 'Green'.obs;
+  final focusDistractionColor = 'Red'.obs;
+
+  // All at once
+  final generalPodColor = 'Blue'.obs;
+  final differentPodColor = 'Red'.obs;
+
+  // Sequence / Normal
+  final selectedColorsList = <String>['Green', 'Red', 'Blue', 'Yellow'].obs;
 
   @override
   void onInit() {
@@ -36,13 +73,44 @@ class TrainingController extends GetxController {
   }
 
   @override
-  void onReady() {
-    super.onReady();
+  void onClose() {
+    trainingTimeController.dispose();
+    onActOffController.dispose();
+    super.onClose();
   }
 
-  @override
-  void onClose() {
-    super.onClose();
+  void nextStep() {
+    if (currentStep.value < 4) {
+      currentStep.value++;
+    }
+  }
+
+  void previousStep() {
+    if (currentStep.value > 1) {
+      currentStep.value--;
+    }
+  }
+
+  void resetSetup() {
+    currentStep.value = 1;
+  }
+
+  int get calculatedTrainingSeconds {
+    final parsed = int.tryParse(trainingTimeController.text.trim()) ?? 30;
+    return trainingTimeUnit.value == 'min' ? parsed * 60 : parsed;
+  }
+
+  void togglePodSelection(int podId) {
+    if (allPodsSelected.contains(podId)) {
+      if (allPodsSelected.length > 1) {
+        allPodsSelected.remove(podId);
+      } else {
+        AppErrorMsg.toastError(msg: "At least 1 pod must remain selected.");
+      }
+    } else {
+      allPodsSelected.add(podId);
+    }
+    activePodsCount.value = allPodsSelected.length;
   }
 
   void selectPod(int i) {
@@ -57,10 +125,11 @@ class TrainingController extends GetxController {
       podsFirstTime.add(i);
       allPodsSelected.add(i);
     }
+    activePodsCount.value = allPodsSelected.length;
   }
 
   Color podIsActive(int i) {
-    if (podsFirstTime.contains(i)) {
+    if (podsFirstTime.contains(i) || allPodsSelected.contains(i)) {
       return AppColors.primaryElement;
     } else if (podsSecondTime.contains(i)) {
       return AppColors.primaryElementStatus;
@@ -78,22 +147,28 @@ class TrainingController extends GetxController {
     }
   }
 
-  checkTime(String value) {
+  void checkTime(String value) {
     if (value.trim().isEmpty) {
       AppErrorMsg.toastError(msg: "You have to enter training time.");
       return;
     } else {
       time.value = value.trim();
+      trainingTimeController.text = value.trim();
     }
   }
 
-  startTraining() {
-    if (name.value.trim().isEmpty ||
-        time.value.trim().isEmpty ||
-        allPodsSelected.isEmpty) {
-      AppErrorMsg.toastError(msg: "please set all training setting");
+  void startTraining() {
+    if (allPodsSelected.isEmpty) {
+      AppErrorMsg.toastError(msg: "Please select at least 1 active pod.");
       return;
     }
+    if (name.value.trim().isEmpty) {
+      name.value = "Athlete";
+    }
+
+    final durationSec = calculatedTrainingSeconds;
+    time.value = durationSec.toString();
+
     Get.to(const StartTraining());
     _startTraining();
   }
@@ -201,6 +276,7 @@ class TrainingController extends GetxController {
     allPodsSelected.clear();
     time.value = '';
     trainingTime.value = 0;
+    currentStep.value = 1;
     bluetoothServices.podsActiveNumbers.clear();
     bluetoothServices.wrongTouchNumbers.clear();
     bluetoothServices.rightTouchNumbers.clear();

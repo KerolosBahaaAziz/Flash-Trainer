@@ -15,6 +15,7 @@ import '../../../data/widgets/reusable_main_app.dart';
 import '../../../data/widgets/reusable_text.dart';
 import '../../../data/widgets/reusable_text_field.dart';
 import '../../../routes/app_pages.dart';
+import '../../start_training/views/start_training_setup_view.dart';
 import '../controllers/home_controller.dart';
 import 'screens/bluetooth_screen.dart';
 import 'screens/more_screen.dart';
@@ -54,7 +55,7 @@ class HomeView extends GetView<HomeController> {
       case 0:
         return _buildHomeTab();
       case 1:
-        return _buildStartTab();
+        return const StartTrainingSetupView();
       case 2:
         return _buildCreateTrainingTab();
       case 3:
@@ -116,103 +117,6 @@ class HomeView extends GetView<HomeController> {
           ),
         ),
         SizedBox(height: 20.h),
-        Obx(
-          () => ReusableButton(
-            title: AppStrings.startTraining,
-            background:
-                controller.bluetoothServices.connectedDevice.value != null
-                    ? AppColors.primaryElement
-                    : AppColors.primaryElementBg,
-            onTap: () {
-              if (controller.bluetoothServices.connectedDevice.value != null) {
-                Get.offAllNamed(Routes.TRAINING);
-              } else {
-                AppErrorMsg.toastError(msg: "Please connect to device");
-              }
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  // MARK: Tab 1 - Start Tab
-  Widget _buildStartTab() {
-    return Column(
-      children: [
-        SizedBox(height: 10.h),
-        const ReusableText(
-          text: "Start Training",
-          fontSize: 22,
-          fontWeight: FontWeight.bold,
-        ),
-        SizedBox(height: 5.h),
-        const ReusableText(
-          text: "Connect your pods and launch your session",
-          fontSize: 13,
-          textColor: AppColors.primaryThirdElementText,
-          textAlign: TextAlign.center,
-        ),
-        SizedBox(height: 20.h),
-
-        // Pod Connection Card
-        Container(
-          padding: EdgeInsets.all(15.w),
-          decoration: BoxDecoration(
-            color: AppColors.primarySecondaryBackground,
-            borderRadius: BorderRadius.circular(20.w),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.podcasts,
-                      color: AppColors.primaryElement, size: 28.sp),
-                  SizedBox(width: 10.w),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const ReusableText(
-                        text: AppStrings.bluetoothDevice,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      Obx(
-                        () => ReusableText(
-                          text: controller
-                              .getDeviceName(controller
-                                  .bluetoothServices.connectedDevice.value)
-                              .value,
-                          fontSize: 12,
-                          textColor: AppColors.primarySecondaryElementText,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              GestureDetector(
-                onTap: () => Get.to(const BluetoothScreen()),
-                child: Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryElement,
-                    borderRadius: BorderRadius.circular(10.w),
-                  ),
-                  child: const ReusableText(
-                    text: "Pods",
-                    textColor: AppColors.primaryElementText,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        SizedBox(height: 30.h),
-
         Obx(
           () => ReusableButton(
             title: AppStrings.startTraining,

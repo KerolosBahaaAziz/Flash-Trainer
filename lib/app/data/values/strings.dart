@@ -72,6 +72,16 @@ class AppStrings {
   static const String deleteAccountConfirmation =
       "This action is permanent and cannot be undone. Please enter your password to confirm account deletion.";
 
+  // Training Setup Flow Strings
+  static const String grouping = "Grouping";
+  static const String trainingMode = "Training mode";
+  static const String sensingAndTiming = "Sensing & timing";
+  static const String trainingTypeSettings = "Training type settings";
+  static const String allAtOnce = "All at once";
+  static const String focus = "Focus";
+  static const String homeBase = "Home base";
+  static const String sequence = "Sequence";
+
   // Email links: shared
   static const String connectionProblem =
       "Can't reach the server. Check your connection and try again.";
