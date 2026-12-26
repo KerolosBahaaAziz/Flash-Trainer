@@ -241,8 +241,7 @@ class _StartScreenState extends State<StartScreen> {
           itemBuilder: (context, index) {
             final podId = index + 1;
             return Obx(() {
-              final isSelected =
-                  controller.allPodsSelected.contains(podId);
+              final isSelected = controller.allPodsSelected.contains(podId);
               return GestureDetector(
                 onTap: () => controller.togglePodSelection(podId),
                 child: AnimatedContainer(
@@ -358,7 +357,6 @@ class _StartScreenState extends State<StartScreen> {
           textColor: AppColors.primaryThirdElementText,
         ),
         SizedBox(height: 15.h),
-
         Column(
           children: modes.map((mode) {
             return Obx(() {
@@ -396,7 +394,8 @@ class _StartScreenState extends State<StartScreen> {
                         ),
                         child: Icon(
                           mode['icon'] as IconData,
-                          color: isSelected ? Colors.white : Colors.grey.shade700,
+                          color:
+                              isSelected ? Colors.white : Colors.grey.shade700,
                           size: 20.sp,
                         ),
                       ),
@@ -417,8 +416,7 @@ class _StartScreenState extends State<StartScreen> {
                             ReusableText(
                               text: mode['desc'] as String,
                               fontSize: 12,
-                              textColor:
-                                  AppColors.primarySecondaryElementText,
+                              textColor: AppColors.primarySecondaryElementText,
                             ),
                           ],
                         ),
@@ -427,9 +425,8 @@ class _StartScreenState extends State<StartScreen> {
                         isSelected
                             ? Icons.radio_button_checked
                             : Icons.radio_button_unchecked,
-                        color: isSelected
-                            ? AppColors.primaryElement
-                            : Colors.grey,
+                        color:
+                            isSelected ? AppColors.primaryElement : Colors.grey,
                       ),
                     ],
                   ),
@@ -534,7 +531,8 @@ class _StartScreenState extends State<StartScreen> {
                 ),
                 child: Row(
                   children: ['sec', 'min'].map((unit) {
-                    final isSelected = controller.trainingTimeUnit.value == unit;
+                    final isSelected =
+                        controller.trainingTimeUnit.value == unit;
                     return GestureDetector(
                       onTap: () => controller.trainingTimeUnit.value = unit,
                       child: Container(
@@ -695,7 +693,6 @@ class _StartScreenState extends State<StartScreen> {
           fontSize: 15,
         ),
         SizedBox(height: 10.h),
-
         Row(
           children: List.generate(4, (index) {
             final podNum = index + 1;
@@ -726,9 +723,7 @@ class _StartScreenState extends State<StartScreen> {
             });
           }),
         ),
-
         SizedBox(height: 20.h),
-
         const ReusableText(
           text: "Home Pod Color",
           fontWeight: FontWeight.bold,
@@ -739,9 +734,7 @@ class _StartScreenState extends State<StartScreen> {
           selectedColor: controller.homePodColor.value,
           onColorSelected: (col) => controller.homePodColor.value = col,
         ),
-
         SizedBox(height: 20.h),
-
         const ReusableText(
           text: "Target Pod Color",
           fontWeight: FontWeight.bold,
@@ -771,9 +764,7 @@ class _StartScreenState extends State<StartScreen> {
           selectedColor: controller.focusTargetColor.value,
           onColorSelected: (col) => controller.focusTargetColor.value = col,
         ),
-
         SizedBox(height: 20.h),
-
         const ReusableText(
           text: "Distraction Pod Color",
           fontWeight: FontWeight.bold,
@@ -804,9 +795,7 @@ class _StartScreenState extends State<StartScreen> {
           selectedColor: controller.generalPodColor.value,
           onColorSelected: (col) => controller.generalPodColor.value = col,
         ),
-
         SizedBox(height: 20.h),
-
         const ReusableText(
           text: "Different Pod Color",
           fontWeight: FontWeight.bold,

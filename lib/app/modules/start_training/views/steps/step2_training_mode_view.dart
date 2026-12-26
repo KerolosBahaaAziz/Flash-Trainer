@@ -50,7 +50,6 @@ class Step2TrainingModeView extends GetView<StartTrainingController> {
           textColor: AppColors.primaryThirdElementText,
         ),
         SizedBox(height: 15.h),
-
         Column(
           children: modes.map((mode) {
             return Obx(() {
@@ -110,8 +109,7 @@ class Step2TrainingModeView extends GetView<StartTrainingController> {
                             ReusableText(
                               text: mode['desc'] as String,
                               fontSize: 12,
-                              textColor:
-                                  AppColors.primarySecondaryElementText,
+                              textColor: AppColors.primarySecondaryElementText,
                             ),
                           ],
                         ),
@@ -120,9 +118,8 @@ class Step2TrainingModeView extends GetView<StartTrainingController> {
                         isSelected
                             ? Icons.radio_button_checked
                             : Icons.radio_button_unchecked,
-                        color: isSelected
-                            ? AppColors.primaryElement
-                            : Colors.grey,
+                        color:
+                            isSelected ? AppColors.primaryElement : Colors.grey,
                       ),
                     ],
                   ),

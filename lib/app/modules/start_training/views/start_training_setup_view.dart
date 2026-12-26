@@ -16,8 +16,7 @@ class StartTrainingSetupView extends StatefulWidget {
   const StartTrainingSetupView({super.key});
 
   @override
-  State<StartTrainingSetupView> createState() =>
-      _StartTrainingSetupViewState();
+  State<StartTrainingSetupView> createState() => _StartTrainingSetupViewState();
 }
 
 class _StartTrainingSetupViewState extends State<StartTrainingSetupView> {

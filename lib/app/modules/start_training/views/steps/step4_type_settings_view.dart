@@ -58,7 +58,6 @@ class Step4TypeSettingsView extends GetView<StartTrainingController> {
           fontSize: 15,
         ),
         SizedBox(height: 10.h),
-
         Row(
           children: List.generate(4, (index) {
             final podNum = index + 1;
@@ -89,9 +88,7 @@ class Step4TypeSettingsView extends GetView<StartTrainingController> {
             });
           }),
         ),
-
         SizedBox(height: 20.h),
-
         const ReusableText(
           text: "Home Pod Color",
           fontWeight: FontWeight.bold,
@@ -104,9 +101,7 @@ class Step4TypeSettingsView extends GetView<StartTrainingController> {
             onColorSelected: (col) => controller.homePodColor.value = col,
           ),
         ),
-
         SizedBox(height: 20.h),
-
         const ReusableText(
           text: "Target Pod Color",
           fontWeight: FontWeight.bold,
@@ -140,9 +135,7 @@ class Step4TypeSettingsView extends GetView<StartTrainingController> {
             onColorSelected: (col) => controller.focusTargetColor.value = col,
           ),
         ),
-
         SizedBox(height: 20.h),
-
         const ReusableText(
           text: "Distraction Pod Color",
           fontWeight: FontWeight.bold,
@@ -177,9 +170,7 @@ class Step4TypeSettingsView extends GetView<StartTrainingController> {
             onColorSelected: (col) => controller.generalPodColor.value = col,
           ),
         ),
-
         SizedBox(height: 20.h),
-
         const ReusableText(
           text: "Different Pod Color",
           fontWeight: FontWeight.bold,
@@ -189,8 +180,7 @@ class Step4TypeSettingsView extends GetView<StartTrainingController> {
         Obx(
           () => _buildColorPicker(
             selectedColor: controller.differentPodColor.value,
-            onColorSelected: (col) =>
-                controller.differentPodColor.value = col,
+            onColorSelected: (col) => controller.differentPodColor.value = col,
           ),
         ),
       ],

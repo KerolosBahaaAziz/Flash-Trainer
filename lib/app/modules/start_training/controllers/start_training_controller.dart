@@ -41,7 +41,8 @@ class StartTrainingController extends GetxController {
   final sensingMethod = 'Touch'.obs; // 'Touch', 'Motion'
   final trainingTimeController = TextEditingController(text: "30");
   final trainingTimeUnit = 'sec'.obs; // 'sec' or 'min'
-  final onActOffController = TextEditingController(text: "0.5"); // Always in seconds (sec)
+  final onActOffController =
+      TextEditingController(text: "0.5"); // Always in seconds (sec)
 
   // Screen 4: Mode Specific Settings
   // Home base
@@ -226,8 +227,7 @@ class StartTrainingController extends GetxController {
 
     await Future.delayed(const Duration(milliseconds: 500));
 
-    var activePodsToMessage =
-        allPodsSelected.map((e) => e.toString()).toList();
+    var activePodsToMessage = allPodsSelected.map((e) => e.toString()).toList();
     bluetoothServices.sendMessage(
         activePodsToMessage.join(','), AppKeys.activePods);
     await Future.delayed(const Duration(milliseconds: 500));

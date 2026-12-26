@@ -118,9 +118,8 @@ class Step3SensingTimingView extends GetView<StartTrainingController> {
                         child: ReusableText(
                           text: unit,
                           fontWeight: FontWeight.bold,
-                          textColor: isSelected
-                              ? Colors.white
-                              : AppColors.primaryText,
+                          textColor:
+                              isSelected ? Colors.white : AppColors.primaryText,
                         ),
                       ),
                     );

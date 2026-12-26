@@ -29,7 +29,8 @@ class TrainingController extends GetxController {
   final trainingMsg = "".obs;
 
   // MARK: Training Setup Flow (4 Screens) State
-  final currentStep = 1.obs; // 1: Grouping, 2: Training Mode, 3: Sensing & Timing, 4: Type Settings
+  final currentStep = 1
+      .obs; // 1: Grouping, 2: Training Mode, 3: Sensing & Timing, 4: Type Settings
 
   // Screen 1: Grouping
   final activePodsCount = 4.obs;
@@ -41,8 +42,10 @@ class TrainingController extends GetxController {
   final sensingMethod = 'Touch'.obs; // 'Touch', 'Distance', 'Hit'
   final trainingTimeController = TextEditingController(text: "30");
   final trainingTimeUnit = 'sec'.obs; // 'sec' or 'min'
-  final onActOffController = TextEditingController(text: "0.5"); // Always in seconds (sec)
-  final onTimeOffDuration = '2.0s'.obs; // '1.0s', '2.0s', '3.0s', '5.0s', 'None'
+  final onActOffController =
+      TextEditingController(text: "0.5"); // Always in seconds (sec)
+  final onTimeOffDuration =
+      '2.0s'.obs; // '1.0s', '2.0s', '3.0s', '5.0s', 'None'
   final sequencePattern = 'Random'.obs; // 'Random', 'Sequential'
 
   // Screen 4: Mode Specific Settings
