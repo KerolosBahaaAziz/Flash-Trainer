@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../../../data/network/dio_client.dart';
+import '../../../data/providers/session_storage.dart';
 import '../controller/auth_controller.dart';
 import '../data/datasources/auth_remote_datasource.dart';
 import '../data/repositories/auth_repository_impl.dart';
@@ -17,6 +18,11 @@ class AuthBinding extends Bindings {
     // Network
     if (!Get.isRegistered<DioClient>()) {
       Get.lazyPut<DioClient>(() => DioClient(), fenix: true);
+    }
+
+    // Saved session (secure storage)
+    if (!Get.isRegistered<SessionStorage>()) {
+      Get.lazyPut<SessionStorage>(() => SessionStorage(), fenix: true);
     }
 
     // Data Source
@@ -69,7 +75,6 @@ class AuthBinding extends Bindings {
         logoutUseCase: Get.find<LogoutUseCase>(),
         registerUseCase: Get.find<RegisterUseCase>(),
         loginUseCase: Get.find<LoginUseCase>(),
-        forgetPasswordUseCase: Get.find<ForgetPasswordUseCase>(),
         sendEmailVerificationUseCase: Get.find<SendEmailVerificationUseCase>(),
       ),
       fenix: true,
