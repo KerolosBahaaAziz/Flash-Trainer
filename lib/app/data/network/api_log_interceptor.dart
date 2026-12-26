@@ -14,6 +14,7 @@ class ApiLogInterceptor extends Interceptor {
     'passwordConfirmation',
     'currentPassword',
     'newPassword',
+    'newPasswordConfirmation',
     'accessToken',
     'refreshToken',
     'token',
