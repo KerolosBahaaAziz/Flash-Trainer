@@ -60,8 +60,41 @@ Console). Passwords, tokens and the `Authorization` header are printed as `***`.
 | `[API] <--` | Response: status code, body |
 | `[API] <-- ERROR` | Failure: error type (e.g. `connectionError`, `connectionTimeout`), cause, server reply |
 | `[AUTH]` | A failed sign-in, registration or password reset, with a stack trace |
+| `[LINK]` | An email link arrived (`received verify-email` / `received reset-password`) or was ignored. The link and its token are never printed |
 
 The full URL in the `[API] -->` line shows which backend the app is actually calling.
+
+## Testing email links
+
+The backend emails two kinds of link: verify email and reset password. The email opens a
+web page on the backend (`APP_LINK_BASE_URL`), which forwards to the app with
+`flashtrainer://verify-email?token=…` or `flashtrainer://reset-password?token=…`.
+
+You can open these links without an email. A made-up token opens the right screen, and the
+backend then answers "link not valid", which is enough to check the screens:
+
+```bash
+# Android (emulator or USB device)
+adb shell am start -a android.intent.action.VIEW \
+  -d "flashtrainer://reset-password?token=test"
+
+# iOS simulator
+xcrun simctl openurl booted "flashtrainer://verify-email?token=test"
+```
+
+Try both while the app is open and after closing it fully (cold start):
+
+```bash
+adb shell am force-stop com.example.flash_trainer_app_bloc
+xcrun simctl terminate booted com.example.flashTrainerAppBloc
+```
+
+To test the full flow, request a real link (register, or **Forgot Password?** on Sign In),
+then open the email on the phone. On an emulator, copy the `flashtrainer://` link from
+the backend's landing page into the `adb` command. A local backend with the `console`
+mail adapter and `NODE_ENV=development` prints the whole email, links included, to its log.
+Reset links last 1 hour and work once; verification links last 24 hours. A newer request
+replaces the older link.
 
 ## Before opening a PR
 
