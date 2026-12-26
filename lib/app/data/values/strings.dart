@@ -81,4 +81,57 @@ class AppStrings {
   static const String focus = "Focus";
   static const String homeBase = "Home base";
   static const String sequence = "Sequence";
+
+  // Email links: shared
+  static const String connectionProblem =
+      "Can't reach the server. Check your connection and try again.";
+  static const String retry = "Retry";
+  static const String signIn = "Sign In";
+
+  // Set New Password (reset link)
+  static const String setNewPassword = "Set New Password";
+  static const String setNewPasswordSubtitle =
+      "Choose a new password for your account.";
+  static const String passwordRuleHint =
+      "8–64 characters, with at least one letter and one number.";
+  static const String passwordTooShort =
+      "Password must be at least 8 characters.";
+  static const String passwordTooLong =
+      "Password must be at most 64 characters.";
+  static const String passwordNeedsLetter =
+      "Password must contain at least one letter.";
+  static const String passwordNeedsNumber =
+      "Password must contain at least one number.";
+  static const String passwordsDoNotMatch = "Passwords do not match.";
+  static const String saveNewPassword = "Set new password";
+  static const String resetLinkExpired =
+      "This link has expired. Reset links are valid for 1 hour.";
+  static const String resetLinkUsed = "This link has already been used.";
+  static const String resetLinkInvalid =
+      "This link is not valid. It may have been replaced by a newer one.";
+  static const String sendNewLink = "Send a new link";
+  static const String passwordChanged =
+      "Password changed. Sign in with your new password.";
+
+  // Verify Email (verification link)
+  static const String verifyEmailTitle = "Verify Email";
+  static const String verifyingEmail = "Verifying your email…";
+  static const String emailVerified = "Email verified";
+  static const String emailVerifiedPleaseSignIn =
+      "Email verified, please sign in";
+  static const String emailAlreadyVerified = "Your email is already verified";
+  static const String verifyLinkExpired =
+      "This link has expired. Verification links are valid for 24 hours.";
+  static const String verifyLinkInvalid =
+      "This link is not valid. It may have been replaced by a newer one.";
+  static const String resend = "Resend";
+  static const String verificationEmailSent =
+      "Verification email sent. Check your inbox for the new link.";
+  static const String signInToRequestNewLink = "Sign in to request a new link";
+
+  // Forgot Password
+  static const String forgotPasswordTitle = "Forgot Password";
+  static const String checkYourEmail =
+      "Check your email: the link is valid for 1 hour";
+  static const String backToSignIn = "Back to sign in";
 }

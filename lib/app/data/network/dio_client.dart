@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import 'api_endpoints.dart';
+import 'api_log_interceptor.dart';
 
 class DioClient {
   DioClient()
@@ -15,7 +17,9 @@ class DioClient {
               'Content-Type': 'application/json',
             },
           ),
-        );
+        ) {
+    if (kDebugMode) dio.interceptors.add(ApiLogInterceptor());
+  }
 
   final Dio dio;
 }
