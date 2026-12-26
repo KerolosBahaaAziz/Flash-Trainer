@@ -1,11 +1,16 @@
 import 'package:get/get.dart';
 
 import '../modules/auth/binding/auth_binding.dart';
+import '../modules/auth/binding/forgot_password_binding.dart';
+import '../modules/auth/binding/reset_password_binding.dart';
+import '../modules/auth/binding/verify_email_binding.dart';
 import '../modules/auth/views/change_password_view.dart';
 import '../modules/auth/views/forget_password_view.dart';
 import '../modules/auth/views/login_view.dart';
 import '../modules/auth/views/profile_view.dart';
 import '../modules/auth/views/register_view.dart';
+import '../modules/auth/views/reset_password_view.dart';
+import '../modules/auth/views/verify_email_view.dart';
 import '../modules/histroy/bindings/histroy_binding.dart';
 import '../modules/histroy/views/history_view.dart';
 import '../modules/home/bindings/home_binding.dart';
@@ -49,7 +54,17 @@ class AppPages {
     GetPage(
       name: _Paths.FORGET_PASSWORD,
       page: () => const ForgetPasswordView(),
-      binding: AuthBinding(),
+      bindings: [AuthBinding(), ForgotPasswordBinding()],
+    ),
+    GetPage(
+      name: _Paths.RESET_PASSWORD,
+      page: () => const ResetPasswordView(),
+      bindings: [AuthBinding(), ResetPasswordBinding()],
+    ),
+    GetPage(
+      name: _Paths.VERIFY_EMAIL,
+      page: () => const VerifyEmailView(),
+      bindings: [AuthBinding(), VerifyEmailBinding()],
     ),
     GetPage(
       name: _Paths.PROFILE,
