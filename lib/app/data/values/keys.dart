@@ -2,6 +2,7 @@ class AppKeys {
   // sending keys
   static const String activePods = '4ac8a682-9736-4e5d-932b-e9b31405049c';
   static const String trainingTime = 'dfdcd01a-00f6-419f-993c-9ab173b10c4c';
+  static const String bleCharPlaceholder = 'BLE_char_placeholder';
 
   // read keys
   static const String podsActiveRole = "0bd5ae6c-a3f8-4343-93af-0fb146b0c18e";
