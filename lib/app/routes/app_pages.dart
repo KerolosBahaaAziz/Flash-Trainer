@@ -1,8 +1,10 @@
 import 'package:get/get.dart';
 
 import '../modules/auth/binding/auth_binding.dart';
+import '../modules/auth/views/change_password_view.dart';
 import '../modules/auth/views/forget_password_view.dart';
 import '../modules/auth/views/login_view.dart';
+import '../modules/auth/views/profile_view.dart';
 import '../modules/auth/views/register_view.dart';
 import '../modules/histroy/bindings/histroy_binding.dart';
 import '../modules/histroy/views/history_view.dart';
@@ -16,7 +18,7 @@ part 'app_routes.dart';
 class AppPages {
   AppPages._();
 
-  static const INITIAL = Routes.LOGIN;
+  static const INITIAL = Routes.HOME;
 
   static final routes = [
     GetPage(
@@ -47,6 +49,16 @@ class AppPages {
     GetPage(
       name: _Paths.FORGET_PASSWORD,
       page: () => const ForgetPasswordView(),
+      binding: AuthBinding(),
+    ),
+    GetPage(
+      name: _Paths.PROFILE,
+      page: () => const ProfileView(),
+      binding: AuthBinding(),
+    ),
+    GetPage(
+      name: _Paths.CHANGE_PASSWORD,
+      page: () => const ChangePasswordView(),
       binding: AuthBinding(),
     ),
   ];

@@ -4,6 +4,7 @@ import '../../../../data/models/base_response.dart';
 import '../../../../data/network/api_endpoints.dart';
 import '../../../../data/network/api_exception.dart';
 import '../../../../data/network/dio_client.dart';
+import '../../domain/entities/change_password_params.dart';
 import '../../domain/entities/login_params.dart';
 import '../../domain/entities/register_params.dart';
 import '../models/login_request.dart';
@@ -84,6 +85,62 @@ class AuthRemoteDataSource {
       final response = await client.dio.post<Map<String, dynamic>>(
         ApiEndpoints.forgetPassword,
         data: {'email': email},
+      );
+
+      final body = response.data;
+
+      if (body == null || body['success'] != true) {
+        throw ApiException.fromJson(
+          body ?? <String, dynamic>{},
+          fallbackStatusCode: response.statusCode,
+        );
+      }
+
+      return BaseResponse.fromJson(body);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<BaseResponse> changePassword(
+    ChangePasswordParams params, {
+    String? accessToken,
+  }) async {
+    try {
+      final response = await client.dio.post<Map<String, dynamic>>(
+        ApiEndpoints.changePassword,
+        data: params.toJson(),
+        options: accessToken != null && accessToken.isNotEmpty
+            ? Options(headers: {'Authorization': 'Bearer $accessToken'})
+            : null,
+      );
+
+      final body = response.data;
+
+      if (body == null || body['success'] != true) {
+        throw ApiException.fromJson(
+          body ?? <String, dynamic>{},
+          fallbackStatusCode: response.statusCode,
+        );
+      }
+
+      return BaseResponse.fromJson(body);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<BaseResponse> deleteAccount(
+    String password, {
+    required String accessToken,
+  }) async {
+    try {
+      final response = await client.dio.post<Map<String, dynamic>>(
+        ApiEndpoints.deleteAccount,
+        data: {'password': password},
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
       );
 
       final body = response.data;

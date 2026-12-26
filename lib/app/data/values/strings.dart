@@ -57,4 +57,18 @@ class AppStrings {
   static const String sendResetLink = "Send Reset Link";
   static const String forgetPasswordSubtitle =
       "Enter your email address and we'll send you instructions to reset your password.";
+
+  // Profile & Change Password Strings
+  static const String profile = "Profile";
+  static const String changePassword = "Change Password";
+  static const String currentPassword = "Current Password";
+  static const String enterCurrentPassword = "Enter Current Password";
+  static const String newPassword = "New Password";
+  static const String enterNewPassword = "Enter New Password";
+  static const String confirmNewPassword = "Confirm New Password";
+  static const String enterConfirmNewPassword = "Re-enter New Password";
+  static const String shareApp = "Share App";
+  static const String deleteAccount = "Delete Account";
+  static const String deleteAccountConfirmation =
+      "This action is permanent and cannot be undone. Please enter your password to confirm account deletion.";
 }

@@ -11,6 +11,4 @@ class LogoutUseCase {
     return repository.logout(refreshToken);
   }
 
-  Future<RegisterResult> callToRegister(RegisterParams params) =>
-      repository.register(params);
 }

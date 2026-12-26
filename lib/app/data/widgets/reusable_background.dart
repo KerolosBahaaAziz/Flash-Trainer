@@ -5,10 +5,12 @@ import '../values/colors.dart';
 
 class ReusableBackground extends StatelessWidget {
   final List<Widget> children;
+  final Widget? bottomNavigationBar;
 
   const ReusableBackground({
     super.key,
     required this.children,
+    this.bottomNavigationBar,
   });
 
   @override
@@ -16,6 +18,7 @@ class ReusableBackground extends StatelessWidget {
     return Scaffold(
       extendBody: true,
       backgroundColor: AppColors.accentColor,
+      bottomNavigationBar: bottomNavigationBar,
       body: SingleChildScrollView(
         child: SafeArea(
           child: Container(

@@ -9,4 +9,6 @@ class ApiEndpoints {
   static const String refresh = 'api/v1/auth/refresh';
   static const String logout = 'api/v1/auth/logout';
   static const String forgetPassword = 'api/v1/auth/password-reset';
+  static const String changePassword = 'api/v1/auth/password';
+  static const String deleteAccount = 'api/v1/users/me';
 }
