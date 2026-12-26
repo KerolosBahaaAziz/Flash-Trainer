@@ -124,8 +124,7 @@ class HomeView extends GetView<HomeController> {
                     ? AppColors.primaryElement
                     : AppColors.primaryElementBg,
             onTap: () {
-              if (controller.bluetoothServices.connectedDevice.value !=
-                  null) {
+              if (controller.bluetoothServices.connectedDevice.value != null) {
                 Get.offAllNamed(Routes.TRAINING);
               } else {
                 AppErrorMsg.toastError(msg: "Please connect to device");
@@ -222,8 +221,7 @@ class HomeView extends GetView<HomeController> {
                     ? AppColors.primaryElement
                     : AppColors.primaryElementBg,
             onTap: () {
-              if (controller.bluetoothServices.connectedDevice.value !=
-                  null) {
+              if (controller.bluetoothServices.connectedDevice.value != null) {
                 Get.offAllNamed(Routes.TRAINING);
               } else {
                 AppErrorMsg.toastError(msg: "Please connect to device");

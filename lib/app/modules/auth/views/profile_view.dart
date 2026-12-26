@@ -129,7 +129,8 @@ class ProfileView extends GetView<AuthController> {
                     padding: EdgeInsets.all(5.w),
                     child: const CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.redAccent),
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(Colors.redAccent),
                     ),
                   )
                 : ElevatedButton(

@@ -71,7 +71,7 @@ class AuthBinding extends Bindings {
     );
 
     Get.lazyPut<DeleteAccountUseCase>(
-          () => DeleteAccountUseCase(
+      () => DeleteAccountUseCase(
         Get.find<AuthRepository>(),
       ),
       fenix: true,
@@ -80,14 +80,14 @@ class AuthBinding extends Bindings {
     // Controller
     Get.lazyPut<AuthController>(
       () => AuthController(
-        logoutUseCase: Get.find<LogoutUseCase>(),
-        registerUseCase: Get.find<RegisterUseCase>(),
-        loginUseCase: Get.find<LoginUseCase>(),
-        forgetPasswordUseCase: Get.find<ForgetPasswordUseCase>(),
-        changePasswordUseCase: Get.find<ChangePasswordUseCase>(),
-        sendEmailVerificationUseCase: Get.find<SendEmailVerificationUseCase>(),
-        deleteAccountUseCase: Get.find<DeleteAccountUseCase>()
-      ),
+          logoutUseCase: Get.find<LogoutUseCase>(),
+          registerUseCase: Get.find<RegisterUseCase>(),
+          loginUseCase: Get.find<LoginUseCase>(),
+          forgetPasswordUseCase: Get.find<ForgetPasswordUseCase>(),
+          changePasswordUseCase: Get.find<ChangePasswordUseCase>(),
+          sendEmailVerificationUseCase:
+              Get.find<SendEmailVerificationUseCase>(),
+          deleteAccountUseCase: Get.find<DeleteAccountUseCase>()),
       fenix: true,
     );
   }

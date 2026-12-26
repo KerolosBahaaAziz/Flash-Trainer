@@ -10,5 +10,4 @@ class LogoutUseCase {
   Future<void> call(String refreshToken) {
     return repository.logout(refreshToken);
   }
-
 }
