@@ -1,5 +1,6 @@
 import '../../../../data/models/base_response.dart';
 import '../entities/auth_failure.dart';
+import '../entities/change_password_params.dart';
 import '../entities/email_verification_result.dart';
 import '../entities/login_params.dart';
 import '../entities/login_result.dart';
@@ -15,6 +16,10 @@ abstract class AuthRepository {
   Future<LoginResult> login(LoginParams params);
 
   Future<BaseResponse> forgetPassword(String email);
+
+  Future<BaseResponse> changePassword(ChangePasswordParams params);
+
+  Future<BaseResponse> deleteAccount(String password, String accessToken);
 
   /// Sends a new verification email. Needs a valid sign-in.
   /// Throws [AuthFailure].

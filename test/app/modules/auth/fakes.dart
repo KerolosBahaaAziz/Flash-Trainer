@@ -8,6 +8,7 @@ import 'package:flash_trainer_app_bloc/app/modules/auth/data/models/email_verifi
 import 'package:flash_trainer_app_bloc/app/modules/auth/data/models/login_response.dart';
 import 'package:flash_trainer_app_bloc/app/modules/auth/data/models/logout_request.dart';
 import 'package:flash_trainer_app_bloc/app/modules/auth/data/models/register_response.dart';
+import 'package:flash_trainer_app_bloc/app/modules/auth/domain/entities/change_password_params.dart';
 import 'package:flash_trainer_app_bloc/app/modules/auth/domain/entities/email_verification_result.dart';
 import 'package:flash_trainer_app_bloc/app/modules/auth/domain/entities/login_params.dart';
 import 'package:flash_trainer_app_bloc/app/modules/auth/domain/entities/login_result.dart';
@@ -65,6 +66,14 @@ class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   @override
   DioClient get client => throw UnimplementedError();
   @override
+  Future<BaseResponse> changePassword(ChangePasswordParams params,
+          {String? accessToken}) =>
+      throw UnimplementedError();
+  @override
+  Future<BaseResponse> deleteAccount(String password,
+          {required String accessToken}) =>
+      throw UnimplementedError();
+  @override
   Future<BaseResponse> forgetPassword(String email) =>
       throw UnimplementedError();
   @override
@@ -98,6 +107,12 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<BaseResponse> forgetPassword(String email) => onForgetPassword!(email);
 
+  @override
+  Future<BaseResponse> changePassword(ChangePasswordParams params) =>
+      throw UnimplementedError();
+  @override
+  Future<BaseResponse> deleteAccount(String password, String accessToken) =>
+      throw UnimplementedError();
   @override
   Future<LoginResult> login(LoginParams params) => throw UnimplementedError();
   @override

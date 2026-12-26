@@ -9,8 +9,11 @@ import 'package:get/get.dart';
 import '../../../data/errors/errors.dart';
 import '../../../data/values/keys.dart';
 import '../../../routes/app_pages.dart';
+import '../domain/entities/change_password_params.dart';
 import '../domain/entities/login_params.dart';
 import '../domain/entities/register_params.dart';
+import '../domain/usecases/change_password_usecase.dart';
+import '../domain/usecases/delete_account_usecase.dart';
 import '../domain/usecases/login_usecase.dart';
 import '../domain/usecases/logout_usecase.dart';
 import '../domain/usecases/register_usecase.dart';
@@ -21,6 +24,8 @@ class AuthController extends GetxController {
     required this.logoutUseCase,
     required this.registerUseCase,
     required this.loginUseCase,
+    required this.changePasswordUseCase,
+    required this.deleteAccountUseCase,
     required this.sendEmailVerificationUseCase,
     FlutterSecureStorage? secureStorage,
   }) : secureStorage = secureStorage ?? const FlutterSecureStorage();
@@ -28,12 +33,16 @@ class AuthController extends GetxController {
   final LogoutUseCase logoutUseCase;
   final RegisterUseCase registerUseCase;
   final LoginUseCase loginUseCase;
+  final ChangePasswordUseCase changePasswordUseCase;
+  final DeleteAccountUseCase deleteAccountUseCase;
   final SendEmailVerificationUseCase sendEmailVerificationUseCase;
   final FlutterSecureStorage secureStorage;
 
   final isLoggingOut = false.obs;
   final isRegistering = false.obs;
   final isLoggingIn = false.obs;
+  final isChangingPassword = false.obs;
+  final isDeletingAccount = false.obs;
 
   // Form Controllers for Registration
   final fullNameController = TextEditingController();
@@ -47,10 +56,18 @@ class AuthController extends GetxController {
   final loginIdentifierController = TextEditingController();
   final loginPasswordController = TextEditingController();
 
+  // Form Controllers for Change Password
+  final currentPasswordController = TextEditingController();
+  final newPasswordController = TextEditingController();
+  final confirmNewPasswordController = TextEditingController();
+
   // Password Visibility State
   final isPasswordVisible = false.obs;
   final isConfirmPasswordVisible = false.obs;
   final isLoginPasswordVisible = false.obs;
+  final isCurrentPasswordVisible = false.obs;
+  final isNewPasswordVisible = false.obs;
+  final isConfirmNewPasswordVisible = false.obs;
 
   void togglePasswordVisibility() {
     isPasswordVisible.value = !isPasswordVisible.value;
@@ -64,6 +81,18 @@ class AuthController extends GetxController {
     isLoginPasswordVisible.value = !isLoginPasswordVisible.value;
   }
 
+  void toggleCurrentPasswordVisibility() {
+    isCurrentPasswordVisible.value = !isCurrentPasswordVisible.value;
+  }
+
+  void toggleNewPasswordVisibility() {
+    isNewPasswordVisible.value = !isNewPasswordVisible.value;
+  }
+
+  void toggleConfirmNewPasswordVisibility() {
+    isConfirmNewPasswordVisible.value = !isConfirmNewPasswordVisible.value;
+  }
+
   @override
   void onClose() {
     fullNameController.dispose();
@@ -74,6 +103,9 @@ class AuthController extends GetxController {
     phoneController.dispose();
     loginIdentifierController.dispose();
     loginPasswordController.dispose();
+    currentPasswordController.dispose();
+    newPasswordController.dispose();
+    confirmNewPasswordController.dispose();
     super.onClose();
   }
 
@@ -103,6 +135,108 @@ class AuthController extends GetxController {
       deviceName = 'Web Browser';
     }
     return (deviceOs, deviceName);
+  }
+
+  // MARK: Change Password Action from UI
+
+  Future<void> onChangePasswordPressed() async {
+    final currentPassword = currentPasswordController.text;
+    final newPassword = newPasswordController.text;
+    final confirmNewPassword = confirmNewPasswordController.text;
+
+    if (currentPassword.isEmpty) {
+      AppErrorMsg.toastError(msg: 'Please enter your current password');
+      return;
+    }
+    if (newPassword.isEmpty) {
+      AppErrorMsg.toastError(msg: 'Please enter a new password');
+      return;
+    }
+    if (newPassword.length < 6) {
+      AppErrorMsg.toastError(msg: 'New password must be at least 6 characters');
+      return;
+    }
+    if (newPassword != confirmNewPassword) {
+      AppErrorMsg.toastError(msg: 'New passwords do not match');
+      return;
+    }
+
+    final params = ChangePasswordParams(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+      newPasswordConfirmation: confirmNewPassword,
+    );
+
+    await changePassword(params);
+  }
+
+  // MARK: Change Password API Call
+
+  Future<void> changePassword(ChangePasswordParams params) async {
+    if (isChangingPassword.value) return;
+
+    isChangingPassword.value = true;
+
+    try {
+      final response = await changePasswordUseCase(params);
+
+      final message = (response.data is Map && response.data['message'] != null)
+          ? response.data['message'].toString()
+          : 'Password changed successfully!';
+
+      AppErrorMsg.toastSuccess(msg: message);
+      currentPasswordController.clear();
+      newPasswordController.clear();
+      confirmNewPasswordController.clear();
+      Get.back();
+    } catch (e) {
+      AppErrorMsg.toastError(
+        msg: e.toString().replaceFirst('Exception: ', ''),
+      );
+    } finally {
+      isChangingPassword.value = false;
+    }
+  }
+
+  // MARK: Delete Account API Call
+
+  Future<void> deleteAccount(String password) async {
+    if (isDeletingAccount.value) return;
+
+    if (password.isEmpty) {
+      AppErrorMsg.toastError(msg: 'Please enter your password to confirm');
+      return;
+    }
+
+    isDeletingAccount.value = true;
+
+    try {
+      final accessToken = await secureStorage.read(key: 'accessToken');
+
+      if (accessToken == null || accessToken.isEmpty) {
+        AppErrorMsg.toastError(msg: 'Session expired. Please log in again.');
+        Get.offAllNamed(Routes.LOGIN);
+        return;
+      }
+
+      final response = await deleteAccountUseCase(password, accessToken);
+
+      await secureStorage.delete(key: 'accessToken');
+      await secureStorage.delete(key: 'refreshToken');
+
+      final message = (response.data is Map && response.data['message'] != null)
+          ? response.data['message'].toString()
+          : 'Your account has been deleted successfully.';
+
+      AppErrorMsg.toastSuccess(msg: message);
+      Get.offAllNamed(Routes.LOGIN);
+    } catch (e) {
+      AppErrorMsg.toastError(
+        msg: e.toString().replaceFirst('Exception: ', ''),
+      );
+    } finally {
+      isDeletingAccount.value = false;
+    }
   }
 
   // MARK: Login Action from UI

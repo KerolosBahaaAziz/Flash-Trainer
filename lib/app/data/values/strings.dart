@@ -58,6 +58,20 @@ class AppStrings {
   static const String forgetPasswordSubtitle =
       "Enter your email address and we'll send you instructions to reset your password.";
 
+  // Profile & Change Password Strings
+  static const String profile = "Profile";
+  static const String changePassword = "Change Password";
+  static const String currentPassword = "Current Password";
+  static const String enterCurrentPassword = "Enter Current Password";
+  static const String newPassword = "New Password";
+  static const String enterNewPassword = "Enter New Password";
+  static const String confirmNewPassword = "Confirm New Password";
+  static const String enterConfirmNewPassword = "Re-enter New Password";
+  static const String shareApp = "Share App";
+  static const String deleteAccount = "Delete Account";
+  static const String deleteAccountConfirmation =
+      "This action is permanent and cannot be undone. Please enter your password to confirm account deletion.";
+
   // Email links: shared
   static const String connectionProblem =
       "Can't reach the server. Check your connection and try again.";
@@ -68,8 +82,6 @@ class AppStrings {
   static const String setNewPassword = "Set New Password";
   static const String setNewPasswordSubtitle =
       "Choose a new password for your account.";
-  static const String enterNewPassword = "New password";
-  static const String confirmNewPassword = "Confirm new password";
   static const String passwordRuleHint =
       "8–64 characters, with at least one letter and one number.";
   static const String passwordTooShort =

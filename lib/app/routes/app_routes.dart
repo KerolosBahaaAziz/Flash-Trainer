@@ -9,6 +9,8 @@ abstract class Routes {
   static const LOGIN = _Paths.LOGIN;
   static const REGISTER = _Paths.REGISTER;
   static const FORGET_PASSWORD = _Paths.FORGET_PASSWORD;
+  static const PROFILE = _Paths.PROFILE;
+  static const CHANGE_PASSWORD = _Paths.CHANGE_PASSWORD;
   static const VERIFY_EMAIL = _Paths.VERIFY_EMAIL;
   static const RESET_PASSWORD = _Paths.RESET_PASSWORD;
 }
@@ -21,6 +23,8 @@ abstract class _Paths {
   static const LOGIN = '/login';
   static const REGISTER = '/register';
   static const FORGET_PASSWORD = '/forget-password';
+  static const PROFILE = '/profile';
+  static const CHANGE_PASSWORD = '/change-password';
   static const VERIFY_EMAIL = '/verify-email';
   static const RESET_PASSWORD = '/reset-password';
 }

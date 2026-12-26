@@ -6,11 +6,13 @@ import '../controller/auth_controller.dart';
 import '../data/datasources/auth_remote_datasource.dart';
 import '../data/repositories/auth_repository_impl.dart';
 import '../domain/repositories/auth_repository.dart';
+import '../domain/usecases/change_password_usecase.dart';
 import '../domain/usecases/forget_password_usecase.dart';
 import '../domain/usecases/login_usecase.dart';
 import '../domain/usecases/logout_usecase.dart';
 import '../domain/usecases/register_usecase.dart';
 import '../domain/usecases/send_email_verification_usecase.dart';
+import '../domain/usecases/delete_account_usecase.dart';
 
 class AuthBinding extends Bindings {
   @override
@@ -62,8 +64,20 @@ class AuthBinding extends Bindings {
       fenix: true,
     );
 
+    Get.lazyPut<ChangePasswordUseCase>(
+      () => ChangePasswordUseCase(Get.find<AuthRepository>()),
+      fenix: true,
+    );
+
     Get.lazyPut<SendEmailVerificationUseCase>(
       () => SendEmailVerificationUseCase(
+        Get.find<AuthRepository>(),
+      ),
+      fenix: true,
+    );
+
+    Get.lazyPut<DeleteAccountUseCase>(
+      () => DeleteAccountUseCase(
         Get.find<AuthRepository>(),
       ),
       fenix: true,
@@ -72,11 +86,13 @@ class AuthBinding extends Bindings {
     // Controller
     Get.lazyPut<AuthController>(
       () => AuthController(
-        logoutUseCase: Get.find<LogoutUseCase>(),
-        registerUseCase: Get.find<RegisterUseCase>(),
-        loginUseCase: Get.find<LoginUseCase>(),
-        sendEmailVerificationUseCase: Get.find<SendEmailVerificationUseCase>(),
-      ),
+          logoutUseCase: Get.find<LogoutUseCase>(),
+          registerUseCase: Get.find<RegisterUseCase>(),
+          loginUseCase: Get.find<LoginUseCase>(),
+          changePasswordUseCase: Get.find<ChangePasswordUseCase>(),
+          sendEmailVerificationUseCase:
+              Get.find<SendEmailVerificationUseCase>(),
+          deleteAccountUseCase: Get.find<DeleteAccountUseCase>()),
       fenix: true,
     );
   }

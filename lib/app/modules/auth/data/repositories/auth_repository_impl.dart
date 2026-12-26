@@ -1,6 +1,7 @@
 import '../../../../data/models/base_response.dart';
 import '../../../../data/network/api_exception.dart';
 import '../../domain/entities/auth_failure.dart';
+import '../../domain/entities/change_password_params.dart';
 import '../../domain/entities/email_verification_result.dart';
 import '../../domain/entities/login_params.dart';
 import '../../domain/entities/login_result.dart';
@@ -39,6 +40,16 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<BaseResponse> forgetPassword(String email) {
     return remoteDataSource.forgetPassword(email);
+  }
+
+  @override
+  Future<BaseResponse> changePassword(ChangePasswordParams params) {
+    return remoteDataSource.changePassword(params);
+  }
+
+  @override
+  Future<BaseResponse> deleteAccount(String password, String accessToken) {
+    return remoteDataSource.deleteAccount(password, accessToken: accessToken);
   }
 
   @override

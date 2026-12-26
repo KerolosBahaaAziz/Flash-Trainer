@@ -54,7 +54,8 @@ void main() {
       ScreenUtilInit(
         designSize: const Size(375, 812),
         builder: (_, __) => GetMaterialApp(
-          initialRoute: AppPages.INITIAL,
+          // Start on Sign In, as a signed-out user does.
+          initialRoute: Routes.LOGIN,
           getPages: AppPages.routes,
           navigatorObservers: [RouteStackObserver.instance],
         ),
