@@ -7,10 +7,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
 import '../../../data/errors/errors.dart';
+import '../../../data/values/keys.dart';
 import '../../../routes/app_pages.dart';
 import '../domain/entities/login_params.dart';
 import '../domain/entities/register_params.dart';
-import '../domain/usecases/forget_password_usecase.dart';
 import '../domain/usecases/login_usecase.dart';
 import '../domain/usecases/logout_usecase.dart';
 import '../domain/usecases/register_usecase.dart';
@@ -21,7 +21,6 @@ class AuthController extends GetxController {
     required this.logoutUseCase,
     required this.registerUseCase,
     required this.loginUseCase,
-    required this.forgetPasswordUseCase,
     required this.sendEmailVerificationUseCase,
     FlutterSecureStorage? secureStorage,
   }) : secureStorage = secureStorage ?? const FlutterSecureStorage();
@@ -29,14 +28,12 @@ class AuthController extends GetxController {
   final LogoutUseCase logoutUseCase;
   final RegisterUseCase registerUseCase;
   final LoginUseCase loginUseCase;
-  final ForgetPasswordUseCase forgetPasswordUseCase;
   final SendEmailVerificationUseCase sendEmailVerificationUseCase;
   final FlutterSecureStorage secureStorage;
 
   final isLoggingOut = false.obs;
   final isRegistering = false.obs;
   final isLoggingIn = false.obs;
-  final isSendingForgetPassword = false.obs;
 
   // Form Controllers for Registration
   final fullNameController = TextEditingController();
@@ -49,9 +46,6 @@ class AuthController extends GetxController {
   // Form Controllers for Login
   final loginIdentifierController = TextEditingController();
   final loginPasswordController = TextEditingController();
-
-  // Form Controller for Forget Password
-  final forgetPasswordEmailController = TextEditingController();
 
   // Password Visibility State
   final isPasswordVisible = false.obs;
@@ -80,7 +74,6 @@ class AuthController extends GetxController {
     phoneController.dispose();
     loginIdentifierController.dispose();
     loginPasswordController.dispose();
-    forgetPasswordEmailController.dispose();
     super.onClose();
   }
 
@@ -152,12 +145,12 @@ class AuthController extends GetxController {
 
       // 2. Save authentication tokens
       await secureStorage.write(
-        key: 'accessToken',
+        key: AppKeys.accessToken,
         value: result.tokens.accessToken,
       );
 
       await secureStorage.write(
-        key: 'refreshToken',
+        key: AppKeys.refreshToken,
         value: result.tokens.refreshToken,
       );
 
@@ -173,46 +166,6 @@ class AuthController extends GetxController {
       );
     } finally {
       isLoggingIn.value = false;
-    }
-  }
-
-  // MARK: Forget Password Action from UI
-
-  Future<void> onForgetPasswordPressed() async {
-    final email = forgetPasswordEmailController.text.trim();
-
-    if (email.isEmpty || !GetUtils.isEmail(email)) {
-      AppErrorMsg.toastError(msg: 'Please enter a valid email address');
-      return;
-    }
-
-    await forgetPassword(email);
-  }
-
-  // MARK: Forget Password API Call
-
-  Future<void> forgetPassword(String email) async {
-    if (isSendingForgetPassword.value) return;
-
-    isSendingForgetPassword.value = true;
-
-    try {
-      final response = await forgetPasswordUseCase(email);
-
-      final message = (response.data is Map && response.data['message'] != null)
-          ? response.data['message'].toString()
-          : 'Password reset link sent to your email!';
-
-      AppErrorMsg.toastSuccess(msg: message);
-      forgetPasswordEmailController.clear();
-      Get.back();
-    } catch (e, st) {
-      debugPrint('[AUTH] forget password failed: $e\n$st');
-      AppErrorMsg.toastError(
-        msg: e.toString().replaceFirst('Exception: ', ''),
-      );
-    } finally {
-      isSendingForgetPassword.value = false;
     }
   }
 
@@ -284,12 +237,12 @@ class AuthController extends GetxController {
 
       // 2. Save authentication tokens
       await secureStorage.write(
-        key: 'accessToken',
+        key: AppKeys.accessToken,
         value: result.tokens.accessToken,
       );
 
       await secureStorage.write(
-        key: 'refreshToken',
+        key: AppKeys.refreshToken,
         value: result.tokens.refreshToken,
       );
 
@@ -336,7 +289,7 @@ class AuthController extends GetxController {
 
     try {
       final refreshToken = await secureStorage.read(
-        key: 'refreshToken',
+        key: AppKeys.refreshToken,
       );
 
       try {
@@ -348,8 +301,8 @@ class AuthController extends GetxController {
       }
 
       try {
-        await secureStorage.delete(key: 'accessToken');
-        await secureStorage.delete(key: 'refreshToken');
+        await secureStorage.delete(key: AppKeys.accessToken);
+        await secureStorage.delete(key: AppKeys.refreshToken);
       } catch (_) {
         AppErrorMsg.toastError(
           msg: 'Unable to clear session. Please try again.',

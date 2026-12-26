@@ -52,3 +52,7 @@ Results.md
 .specify/
 .claude/skills/speckit-*/
 specs/
+
+# Per-developer run config (copy config/dev.example.json to config/dev.json)
+config/*.json
+!config/*.example.json
