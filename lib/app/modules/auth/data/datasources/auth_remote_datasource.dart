@@ -6,6 +6,9 @@ import '../../../../data/network/api_exception.dart';
 import '../../../../data/network/dio_client.dart';
 import '../../domain/entities/login_params.dart';
 import '../../domain/entities/register_params.dart';
+import '../models/confirm_email_verification_request.dart';
+import '../models/confirm_password_reset_request.dart';
+import '../models/email_verification_result_response.dart';
 import '../models/login_request.dart';
 import '../models/login_response.dart';
 import '../models/logout_request.dart';
@@ -111,6 +114,51 @@ class AuthRemoteDataSource {
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
+      );
+
+      final body = response.data;
+      if (body == null || body['success'] != true) {
+        throw ApiException.fromJson(
+          body ?? <String, dynamic>{},
+          fallbackStatusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
+
+  /// Confirms the email with the token from a verification link. Public:
+  /// no `Authorization` header.
+  Future<EmailVerificationResultResponse> confirmEmailVerification(
+    ConfirmEmailVerificationRequest request,
+  ) async {
+    try {
+      final response = await client.dio.post<Map<String, dynamic>>(
+        ApiEndpoints.emailVerificationConfirm,
+        data: request.toJson(),
+      );
+
+      final body = response.data;
+      if (body == null || body['success'] != true) {
+        throw ApiException.fromJson(
+          body ?? <String, dynamic>{},
+          fallbackStatusCode: response.statusCode,
+        );
+      }
+      return EmailVerificationResultResponse.fromJson(body);
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
+
+  /// Sets a new password from a reset link. The backend answers
+  /// `success: true, data: null` and signs out every device.
+  Future<void> confirmPasswordReset(ConfirmPasswordResetRequest request) async {
+    try {
+      final response = await client.dio.post<Map<String, dynamic>>(
+        ApiEndpoints.passwordResetConfirm,
+        data: request.toJson(),
       );
 
       final body = response.data;
