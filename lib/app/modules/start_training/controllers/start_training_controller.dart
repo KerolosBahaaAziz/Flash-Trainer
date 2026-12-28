@@ -95,16 +95,18 @@ class StartTrainingController extends GetxController {
 
   int _colorToCode(String colorName) {
     switch (colorName.toLowerCase()) {
-      case 'blue':
+      case 'red':
         return 1;
       case 'green':
         return 2;
-      case 'red':
-        return 3;
       case 'yellow':
+        return 3;
+      case 'blue':
         return 4;
-      case 'purple':
+      case 'magenta':
         return 5;
+      case 'cyan':
+        return 6;
       default:
         return 1;
     }
@@ -159,6 +161,15 @@ class StartTrainingController extends GetxController {
       final String podSeq = allPodsSelected.join('-');
       return "4,$trainingTimeMs,$onActOffMs,$targetCol,$podSeq";
     }
+  }
+
+  static const int totalPods = 6;
+
+  bool get areAllPodsSelected => allPodsSelected.length == totalPods;
+
+  void selectAllPods() {
+    allPodsSelected.assignAll(List.generate(totalPods, (i) => i + 1));
+    activePodsCount.value = allPodsSelected.length;
   }
 
   void togglePodSelection(int podId) {

@@ -87,10 +87,57 @@ class Step1GroupingView extends GetView<StartTrainingController> {
 
         SizedBox(height: 20.h),
 
-        const ReusableText(
-          text: "Pods Active",
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const ReusableText(
+              text: "Pods Active",
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+            Obx(() {
+              final allSelected = controller.areAllPodsSelected;
+              return GestureDetector(
+                onTap: controller.selectAllPods,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                  decoration: BoxDecoration(
+                    color: allSelected
+                        ? AppColors.primaryElement
+                        : AppColors.primaryElement.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10.w),
+                    border: Border.all(
+                      color: AppColors.primaryElement,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        allSelected ? Icons.check_circle : Icons.select_all,
+                        color: allSelected
+                            ? Colors.white
+                            : AppColors.primaryElement,
+                        size: 16.sp,
+                      ),
+                      SizedBox(width: 4.w),
+                      ReusableText(
+                        text: allSelected ? "All Selected" : "Select All",
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        textColor: allSelected
+                            ? Colors.white
+                            : AppColors.primaryElement,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
         ),
         SizedBox(height: 10.h),
 
@@ -104,7 +151,7 @@ class Step1GroupingView extends GetView<StartTrainingController> {
             mainAxisSpacing: 10.h,
             childAspectRatio: 2.2,
           ),
-          itemCount: 6,
+          itemCount: StartTrainingController.totalPods,
           itemBuilder: (context, index) {
             final podId = index + 1;
             return Obx(() {
