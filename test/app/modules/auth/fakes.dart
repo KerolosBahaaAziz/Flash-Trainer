@@ -19,13 +19,28 @@ import 'package:flash_trainer_app_bloc/app/modules/auth/domain/repositories/auth
 
 /// Session store kept in memory.
 class FakeSessionStorage implements SessionStorage {
-  FakeSessionStorage({this.accessToken});
+  FakeSessionStorage({this.accessToken, this.refreshToken});
 
   String? accessToken;
+  String? refreshToken;
   int clearCalls = 0;
+  int saveCalls = 0;
 
   @override
   Future<String?> readAccessToken() async => accessToken;
+
+  @override
+  Future<String?> readRefreshToken() async => refreshToken;
+
+  @override
+  Future<void> saveTokens({
+    required String accessToken,
+    required String refreshToken,
+  }) async {
+    saveCalls++;
+    this.accessToken = accessToken;
+    this.refreshToken = refreshToken;
+  }
 
   @override
   Future<bool> hasSession() async =>
@@ -35,6 +50,7 @@ class FakeSessionStorage implements SessionStorage {
   Future<void> clear() async {
     clearCalls++;
     accessToken = null;
+    refreshToken = null;
   }
 }
 
