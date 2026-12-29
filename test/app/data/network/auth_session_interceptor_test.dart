@@ -145,16 +145,39 @@ void main() {
     expect(server.refreshCalls, 1);
   });
 
-  test('offline during refresh keeps the session', () async {
+  test('offline during refresh keeps the session and reports no response',
+      () async {
     server.refreshOffline = true;
+
+    // Not the original 401: callers would take that as "signed out".
+    await expectLater(
+      get('a'),
+      throwsA(isA<DioException>()
+          .having((e) => e.type, 'type', DioExceptionType.connectionError)
+          .having((e) => e.response, 'response', isNull)),
+    );
+
+    expect(storage.accessToken, 'old-access');
+    expect(storage.refreshToken, 'old-refresh');
+    expect(sessionEndedCalls, 0);
+  });
+
+  test('server error during refresh keeps the session and reports it',
+      () async {
+    server.refreshAnswer = (
+      503,
+      {
+        'success': false,
+        'error': {'statusCode': 503, 'code': 'SERVICE_UNAVAILABLE'},
+      }
+    );
 
     await expectLater(
       get('a'),
       throwsA(isA<DioException>()
-          .having((e) => e.response?.statusCode, 'status', 401)),
+          .having((e) => e.response?.statusCode, 'status', 503)),
     );
 
-    expect(storage.accessToken, 'old-access');
     expect(storage.refreshToken, 'old-refresh');
     expect(sessionEndedCalls, 0);
   });

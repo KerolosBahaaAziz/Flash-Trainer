@@ -17,7 +17,8 @@ import 'api_endpoints.dart';
 ///
 /// If the session can't be renewed (signed out elsewhere, unused for 30 days,
 /// account deleted), the saved tokens are removed and [onSessionEnded] is
-/// called once. A lost connection during the refresh keeps the session.
+/// called once. A lost connection, 429 or 5xx during the refresh keeps the
+/// session and fails the request with that error, not with a 401.
 ///
 /// Tokens are never logged here.
 class AuthSessionInterceptor extends QueuedInterceptor {
@@ -107,9 +108,11 @@ class AuthSessionInterceptor extends QueuedInterceptor {
       // No response, 429 or 5xx: try again later, keep the session.
       if (status == 400 || status == 401) {
         await _endSession();
-        return _RefreshOutcome(error: error);
       }
-      return const _RefreshOutcome();
+      // Always pass on the refresh's own error: forwarding the original
+      // 401 would make callers (e.g. Startup) think the session ended and
+      // delete it, when the server was only unreachable for a moment.
+      return _RefreshOutcome(error: error);
     }
   }
 
@@ -132,6 +135,6 @@ class _RefreshOutcome {
   /// Set when the refresh worked.
   final String? newAccessToken;
 
-  /// The refresh's own error when it ended the session.
+  /// The refresh's own error, when it failed with one.
   final DioException? error;
 }
