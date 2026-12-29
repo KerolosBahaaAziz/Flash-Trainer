@@ -10,6 +10,8 @@ import '../../../data/widgets/reusable_main_app.dart';
 import '../../../data/widgets/reusable_text.dart';
 import '../../../data/widgets/reusable_text_field.dart';
 import '../../../routes/app_pages.dart';
+import '../../user/controllers/profile_controller.dart';
+import '../../user/domain/entities/user_account.dart';
 import '../../user/views/widgets/profile_details_section.dart';
 import '../controller/auth_controller.dart';
 
@@ -197,6 +199,41 @@ class ProfileView extends GetView<AuthController> {
             const ProfileDetailsSection(),
 
             SizedBox(height: 10.h),
+
+            // Edit Profile Option (once the details have loaded)
+            Obx(() {
+              final profile = Get.find<ProfileController>();
+              final account = profile.account.value;
+              if (account == null) return const SizedBox.shrink();
+              return Container(
+                margin: EdgeInsets.only(bottom: 12.h),
+                decoration: BoxDecoration(
+                  color: AppColors.primarySecondaryBackground,
+                  borderRadius: BorderRadius.circular(15.w),
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.edit_outlined,
+                    color: AppColors.primaryElement,
+                  ),
+                  title: const ReusableText(
+                    text: AppStrings.editProfile,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  trailing: Icon(
+                    Icons.arrow_forward_ios,
+                    size: 16.sp,
+                    color: Colors.grey.shade400,
+                  ),
+                  onTap: () async {
+                    final updated = await Get.toNamed(Routes.EDIT_PROFILE,
+                        arguments: account);
+                    if (updated is UserAccount) profile.replaceAccount(updated);
+                  },
+                ),
+              );
+            }),
 
             // Change Password Option
             Container(
