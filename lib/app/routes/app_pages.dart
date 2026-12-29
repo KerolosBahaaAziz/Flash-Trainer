@@ -19,9 +19,11 @@ import '../modules/startup/bindings/startup_binding.dart';
 import '../modules/startup/views/startup_view.dart';
 import '../modules/training/bindings/training_binding.dart';
 import '../modules/training/views/training_view.dart';
+import '../modules/user/bindings/edit_profile_binding.dart';
 import '../modules/user/bindings/onboarding_binding.dart';
 import '../modules/user/bindings/profile_binding.dart';
 import '../modules/user/bindings/user_binding.dart';
+import '../modules/user/views/edit_profile_view.dart';
 import '../modules/user/views/onboarding_view.dart';
 
 part 'app_routes.dart';
@@ -92,6 +94,11 @@ class AppPages {
       name: _Paths.ONBOARDING,
       page: () => const OnboardingView(),
       bindings: [UserBinding(), OnboardingBinding()],
+    ),
+    GetPage(
+      name: _Paths.EDIT_PROFILE,
+      page: () => const EditProfileView(),
+      bindings: [UserBinding(), EditProfileBinding()],
     ),
   ];
 }
