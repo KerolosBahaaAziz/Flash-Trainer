@@ -28,6 +28,11 @@ class ApiEndpoints {
   static const String forgetPassword = 'api/v1/auth/password-reset';
   static const String changePassword = 'api/v1/auth/password';
   static const String deleteAccount = 'api/v1/users/me';
+
+  // Users (signed-in member's own account)
+  static const String usersMe = 'api/v1/users/me';
+  static const String usersMeOnboarding = 'api/v1/users/me/onboarding';
+  static const String usersMeProfile = 'api/v1/users/me/profile';
   static const String passwordResetConfirm =
       'api/v1/auth/password-reset/confirm';
 }
