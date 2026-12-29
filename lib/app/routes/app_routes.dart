@@ -16,6 +16,7 @@ abstract class Routes {
   static const STARTUP = _Paths.STARTUP;
   static const ONBOARDING = _Paths.ONBOARDING;
   static const EDIT_PROFILE = _Paths.EDIT_PROFILE;
+  static const EMAIL_NOT_VERIFIED = _Paths.EMAIL_NOT_VERIFIED;
 }
 
 abstract class _Paths {
@@ -33,4 +34,5 @@ abstract class _Paths {
   static const STARTUP = '/startup';
   static const ONBOARDING = '/onboarding';
   static const EDIT_PROFILE = '/edit-profile';
+  static const EMAIL_NOT_VERIFIED = '/email-not-verified';
 }

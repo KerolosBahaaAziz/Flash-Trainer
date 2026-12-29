@@ -174,4 +174,17 @@ class AppStrings {
       "Date of birth can't be in the future.";
   static const String dateOfBirthTooOld =
       "Date of birth can't be more than 120 years ago.";
+
+  // Email verification required (reuses verificationEmailSent)
+  static const String verifyYourEmail = "Verify your email";
+  static const String verifyEmailMessage =
+      "We sent a verification link to the address below. Open it on this phone to start using Flash Trainer.";
+  static const String resendEmail = "Resend email";
+  static String resendIn(int seconds) => "Resend in ${seconds}s";
+  static const String verifiedContinue = "I've verified my email";
+  static const String emailNotVerifiedYet =
+      "Your email isn't verified yet. Open the link we sent you.";
+  static const String pleaseWaitBeforeResend =
+      "Please wait a moment before asking for another email.";
+  static const String signOut = "Sign out";
 }
