@@ -26,6 +26,7 @@ void main() async {
   registerNetwork();
   Get.put<FlashTrainerBluetoothServices>(FlashTrainerBluetoothServices());
   // Created before runApp so the link that cold-started the app is not missed.
+  // Links open once the Startup screen has chosen the first screen.
   Get.put<DeepLinkService>(
     DeepLinkService(
       links: AppLinks().uriLinkStream,
@@ -71,8 +72,6 @@ class MyApp extends StatelessWidget {
         getPages: AppPages.routes,
         // Lets Forgot Password's "Back to sign in" see if Sign In is underneath.
         navigatorObservers: [RouteStackObserver.instance],
-        // First frame drawn: open a link that arrived during startup.
-        onReady: () => Get.find<DeepLinkService>().markAppReady(),
       ),
     );
   }
