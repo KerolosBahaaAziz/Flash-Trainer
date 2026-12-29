@@ -1,10 +1,12 @@
 import 'package:get/get.dart';
 
 import '../modules/auth/binding/auth_binding.dart';
+import '../modules/auth/binding/email_not_verified_binding.dart';
 import '../modules/auth/binding/forgot_password_binding.dart';
 import '../modules/auth/binding/reset_password_binding.dart';
 import '../modules/auth/binding/verify_email_binding.dart';
 import '../modules/auth/views/change_password_view.dart';
+import '../modules/auth/views/email_not_verified_view.dart';
 import '../modules/auth/views/forget_password_view.dart';
 import '../modules/auth/views/login_view.dart';
 import '../modules/auth/views/profile_view.dart';
@@ -99,6 +101,11 @@ class AppPages {
       name: _Paths.EDIT_PROFILE,
       page: () => const EditProfileView(),
       bindings: [UserBinding(), EditProfileBinding()],
+    ),
+    GetPage(
+      name: _Paths.EMAIL_NOT_VERIFIED,
+      page: () => const EmailNotVerifiedView(),
+      bindings: [AuthBinding(), UserBinding(), EmailNotVerifiedBinding()],
     ),
   ];
 }
