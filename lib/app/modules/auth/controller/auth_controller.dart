@@ -93,6 +93,27 @@ class AuthController extends GetxController {
     isConfirmNewPasswordVisible.value = !isConfirmNewPasswordVisible.value;
   }
 
+  /// Empties every form field. This controller lives for the whole app
+  /// (see AuthBinding), so the next member must not see the previous
+  /// one's input.
+  void clearForms() {
+    for (final field in [
+      fullNameController,
+      usernameController,
+      emailController,
+      passwordController,
+      confirmPasswordController,
+      phoneController,
+      loginIdentifierController,
+      loginPasswordController,
+      currentPasswordController,
+      newPasswordController,
+      confirmNewPasswordController,
+    ]) {
+      field.clear();
+    }
+  }
+
   @override
   void onClose() {
     fullNameController.dispose();
@@ -215,6 +236,7 @@ class AuthController extends GetxController {
 
       if (accessToken == null || accessToken.isEmpty) {
         AppErrorMsg.toastError(msg: 'Session expired. Please log in again.');
+        clearForms();
         restartFromStartup();
         return;
       }
@@ -229,6 +251,7 @@ class AuthController extends GetxController {
           : 'Your account has been deleted successfully.';
 
       AppErrorMsg.toastSuccess(msg: message);
+      clearForms();
       restartFromStartup();
     } catch (e) {
       AppErrorMsg.toastError(
@@ -291,9 +314,8 @@ class AuthController extends GetxController {
       // 3. Login succeeded
       AppErrorMsg.toastSuccess(msg: 'Welcome back!');
 
-      // Startup decides: verify email, onboarding or Home. Going there
-      // (not straight to the next screen) also lets this screen's
-      // AuthController be disposed cleanly (see restartFromStartup).
+      // Startup decides: verify email, onboarding or Home.
+      clearForms();
       restartFromStartup();
     } catch (e, st) {
       debugPrint('[AUTH] login failed: $e\n$st');
@@ -394,9 +416,8 @@ class AuthController extends GetxController {
         msg: 'Your account has been created successfully!',
       );
 
-      // Startup decides: verify email, onboarding or Home. Going there
-      // (not straight to the next screen) also lets this screen's
-      // AuthController be disposed cleanly (see restartFromStartup).
+      // Startup decides: verify email, onboarding or Home.
+      clearForms();
       restartFromStartup();
     } catch (e, st) {
       debugPrint('[AUTH] register failed: $e\n$st');
@@ -449,6 +470,7 @@ class AuthController extends GetxController {
       }
 
       // Startup sees no session and opens Sign In.
+      clearForms();
       restartFromStartup();
     } catch (_) {
       AppErrorMsg.toastError(

@@ -22,14 +22,7 @@ void showOnly(String route) {
   }
 }
 
-/// Starts again from the Startup screen, which then opens Sign In,
-/// Onboarding or Home. Use after signing out, deleting the account or when
-/// the session ended.
-///
-/// Don't jump straight to Sign In from a screen that uses `AuthController`
-/// (e.g. Profile): Sign In binds `AuthController` again while the old screen
-/// still owns it, and GetX 4.6.6 then deletes the *new* one when the old
-/// screen is disposed (same bug as in [showOnly]), leaving Sign In with
-/// disposed text fields. Startup doesn't use `AuthController`, so the old one
-/// is gone before Sign In creates a fresh one.
+/// Starts again from the Startup screen, which then opens Sign In, Verify
+/// email, Onboarding or Home. Use after signing in, signing out, deleting
+/// the account or when the session ended.
 void restartFromStartup() => Get.offAllNamed(Routes.STARTUP);
