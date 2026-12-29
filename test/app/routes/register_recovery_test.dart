@@ -212,4 +212,19 @@ void main() {
     expect(calls.where((c) => c == 'register'), hasLength(3));
     await expectSignedIn();
   });
+
+  flow('clearing the forms forgets an unconfirmed registration',
+      (tester) async {
+    registerAnswers = [timeout, timeout];
+    final controller = await openRegister(tester);
+    await controller.register(params);
+    await tester.pumpAndSettle();
+    expect(controller.registrationUnconfirmed.value, isTrue);
+
+    controller.clearForms(); // what sign-out does
+    await controller.retryUnconfirmedRegistration();
+
+    expect(controller.registrationUnconfirmed.value, isFalse);
+    expect(calls, ['register', 'register']); // nothing sent again
+  });
 }

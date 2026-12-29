@@ -116,6 +116,9 @@ class AuthController extends GetxController {
     ]) {
       field.clear();
     }
+    // The pending registration holds the previous member's password.
+    _unconfirmedRegistration = null;
+    registrationUnconfirmed.value = false;
   }
 
   @override
