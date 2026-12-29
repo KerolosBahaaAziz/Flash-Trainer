@@ -7,6 +7,7 @@ import '../../../../data/values/colors.dart';
 import '../../../../data/values/strings.dart';
 import '../../../../data/widgets/reusable_text.dart';
 import '../../../../routes/app_pages.dart';
+import '../../../auth/binding/auth_binding.dart';
 import '../../../auth/controller/auth_controller.dart';
 import 'bluetooth_screen.dart';
 
@@ -48,11 +49,12 @@ class MoreScreen extends StatelessWidget {
             ),
             onPressed: () {
               Get.back();
-              if (Get.isRegistered<AuthController>()) {
-                Get.find<AuthController>().logout();
-              } else {
-                Get.offAllNamed(Routes.LOGIN);
+              // Always sign out for real (clear the saved session), even
+              // when no auth screen has been opened yet.
+              if (!Get.isRegistered<AuthController>()) {
+                AuthBinding().dependencies();
               }
+              Get.find<AuthController>().logout();
             },
             child: const ReusableText(
               text: 'Logout',

@@ -48,7 +48,7 @@ void registerNetwork() {
         plainDio: DioClient().dio,
         onSessionEnded: () {
           AppErrorMsg.toastInfo(msg: AppStrings.sessionEnded);
-          showOnly(Routes.LOGIN);
+          restartFromStartup();
         },
       ),
     ]),

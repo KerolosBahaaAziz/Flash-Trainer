@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import '../../../data/errors/errors.dart';
 import '../../../data/values/keys.dart';
 import '../../../routes/app_pages.dart';
+import '../../../routes/route_navigation.dart';
 import '../domain/entities/change_password_params.dart';
 import '../domain/entities/login_params.dart';
 import '../domain/entities/register_params.dart';
@@ -215,7 +216,7 @@ class AuthController extends GetxController {
 
       if (accessToken == null || accessToken.isEmpty) {
         AppErrorMsg.toastError(msg: 'Session expired. Please log in again.');
-        Get.offAllNamed(Routes.LOGIN);
+        restartFromStartup();
         return;
       }
 
@@ -229,7 +230,7 @@ class AuthController extends GetxController {
           : 'Your account has been deleted successfully.';
 
       AppErrorMsg.toastSuccess(msg: message);
-      Get.offAllNamed(Routes.LOGIN);
+      restartFromStartup();
     } catch (e) {
       AppErrorMsg.toastError(
         msg: e.toString().replaceFirst('Exception: ', ''),
@@ -446,7 +447,8 @@ class AuthController extends GetxController {
         return;
       }
 
-      Get.offAllNamed(Routes.LOGIN);
+      // Startup sees no session and opens Sign In.
+      restartFromStartup();
     } catch (_) {
       AppErrorMsg.toastError(
         msg: 'Something went wrong. Please try again.',
