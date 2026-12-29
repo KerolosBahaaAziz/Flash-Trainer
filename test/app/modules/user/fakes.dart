@@ -36,6 +36,16 @@ const emptyAccount = UserAccount(
   isOnboarded: false,
 );
 
+/// Verified email, onboarding not done yet.
+const verifiedNotOnboarded = UserAccount(
+  id: 'u3',
+  fullName: 'Verified Member',
+  username: 'verified',
+  email: 'verified@example.com',
+  isEmailVerified: true,
+  isOnboarded: false,
+);
+
 /// Repository whose calls run the given handlers and record their input.
 class FakeUserRepository implements UserRepository {
   Future<UserAccount> Function()? onGetCurrentUser;

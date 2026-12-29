@@ -13,7 +13,8 @@ enum StartupStatus { checking, unreachable }
 /// (contracts/navigation.md "Launch decision").
 ///
 /// - no saved session → Sign In
-/// - saved session → ask the server: not onboarded → Onboarding, else Home
+/// - saved session → ask the server: email not verified → Verify email,
+///   not onboarded → Onboarding, else Home
 /// - session ended → Sign In
 /// - server unreachable → message with Retry (no guessing)
 ///
@@ -24,16 +25,18 @@ class StartupController extends GetxController {
     required this.session,
     required this.getCurrentUserUseCase,
     required void Function() markLinksReady,
-    void Function(String route)? goTo,
+    void Function(String route, [Object? arguments])? goTo,
     void Function(String route)? showOnlyRoute,
   })  : _markLinksReady = markLinksReady,
-        _goTo = goTo ?? ((route) => Get.offAllNamed(route)),
+        _goTo = goTo ??
+            ((route, [arguments]) =>
+                Get.offAllNamed(route, arguments: arguments)),
         _showOnly = showOnlyRoute ?? showOnly;
 
   final SessionStorage session;
   final GetCurrentUserUseCase getCurrentUserUseCase;
   final void Function() _markLinksReady;
-  final void Function(String route) _goTo;
+  final void Function(String route, [Object? arguments]) _goTo;
   final void Function(String route) _showOnly;
 
   final status = StartupStatus.checking.obs;
@@ -60,7 +63,11 @@ class StartupController extends GetxController {
         return;
       }
       final account = await getCurrentUserUseCase();
-      _goTo(account.isOnboarded ? Routes.HOME : Routes.ONBOARDING);
+      if (!account.isEmailVerified) {
+        _goTo(Routes.EMAIL_NOT_VERIFIED, account.email);
+      } else {
+        _goTo(account.isOnboarded ? Routes.HOME : Routes.ONBOARDING);
+      }
     } on ApiException catch (error) {
       if (error.statusCode == 401) {
         // The session can't be used any more. The session interceptor has

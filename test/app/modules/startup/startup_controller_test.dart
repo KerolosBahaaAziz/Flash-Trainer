@@ -14,6 +14,7 @@ void main() {
   late List<String> goTo;
   late List<String> showOnly;
   late int linksReleased;
+  Object? lastArguments;
   late StartupController controller;
 
   setUp(() {
@@ -26,7 +27,10 @@ void main() {
       session: session,
       getCurrentUserUseCase: GetCurrentUserUseCase(repository),
       markLinksReady: () => linksReleased++,
-      goTo: goTo.add,
+      goTo: (route, [arguments]) {
+        goTo.add(route);
+        lastArguments = arguments;
+      },
       showOnlyRoute: showOnly.add,
     );
   });
@@ -41,13 +45,22 @@ void main() {
     expect(linksReleased, 1);
   });
 
-  test('not onboarded → Onboarding', () async {
-    repository.onGetCurrentUser = () async => emptyAccount;
+  test('verified but not onboarded → Onboarding', () async {
+    repository.onGetCurrentUser = () async => verifiedNotOnboarded;
 
     await controller.check();
 
     expect(goTo, [Routes.ONBOARDING]);
     expect(linksReleased, 1);
+  });
+
+  test('email not verified → Verify email, with the address', () async {
+    repository.onGetCurrentUser = () async => emptyAccount; // unverified
+
+    await controller.check();
+
+    expect(goTo, [Routes.EMAIL_NOT_VERIFIED]);
+    expect(lastArguments, emptyAccount.email);
   });
 
   test('onboarded → Home', () async {
