@@ -20,6 +20,12 @@ import 'api_endpoints.dart';
 /// called once. A lost connection, 429 or 5xx during the refresh keeps the
 /// session and fails the request with that error, not with a 401.
 ///
+/// Each request records the session it was sent in
+/// ([SessionStorage.generation]). An answer that arrives after a sign-out or
+/// a sign-in to another account is passed on untouched: no retry with the
+/// new account's token, no refresh, and the newer session is never saved
+/// over or cleared.
+///
 /// Tokens are never logged here.
 class AuthSessionInterceptor extends QueuedInterceptor {
   AuthSessionInterceptor({
@@ -39,16 +45,29 @@ class AuthSessionInterceptor extends QueuedInterceptor {
   final void Function() onSessionEnded;
 
   static const _retriedKey = 'authRetried';
+  static const _generationKey = 'sessionGeneration';
   static const _bearer = 'Bearer ';
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    options.extra[_generationKey] ??= storage.generation;
+    handler.next(options);
+  }
 
   @override
   Future<void> onError(
       DioException err, ErrorInterceptorHandler handler) async {
     if (err.response?.statusCode != 401) return handler.next(err);
 
+    final generation = err.requestOptions.extra[_generationKey];
+    // Sent in a session that has ended since: not ours to fix or end.
+    if (generation is! int || generation != storage.generation) {
+      return handler.next(err);
+    }
+
     final code = _errorCode(err.response?.data);
     if (code == 'AUTH_TOKEN_INVALID') {
-      await _endSession();
+      await _endSession(generation);
       return handler.next(err);
     }
     if (code != 'AUTH_TOKEN_EXPIRED') return handler.next(err);
@@ -62,16 +81,19 @@ class AuthSessionInterceptor extends QueuedInterceptor {
     }
 
     var token = await storage.readAccessToken();
-    // Another request already ended the session.
-    if (token == null || token.isEmpty) return handler.next(err);
+    // The session ended, or changed, while reading.
+    if (token == null || token.isEmpty || generation != storage.generation) {
+      return handler.next(err);
+    }
 
     if (token == sent.substring(_bearer.length)) {
-      final outcome = await _refresh();
+      final outcome = await _refresh(generation);
       if (outcome.newAccessToken == null) {
         return handler.next(outcome.error ?? err);
       }
       token = outcome.newAccessToken!;
     }
+    // Otherwise an earlier request of this same session already renewed it.
 
     options.headers['Authorization'] = '$_bearer$token';
     options.extra[_retriedKey] = true;
@@ -82,10 +104,10 @@ class AuthSessionInterceptor extends QueuedInterceptor {
     }
   }
 
-  Future<_RefreshOutcome> _refresh() async {
+  Future<_RefreshOutcome> _refresh(int generation) async {
     final refreshToken = await storage.readRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) {
-      await _endSession();
+      await _endSession(generation);
       return const _RefreshOutcome();
     }
 
@@ -100,14 +122,21 @@ class AuthSessionInterceptor extends QueuedInterceptor {
       if (access is! String || refresh is! String) {
         return const _RefreshOutcome();
       }
-      await storage.saveTokens(accessToken: access, refreshToken: refresh);
-      return _RefreshOutcome(newAccessToken: access);
+      // Signed out (or into another account) while renewing: drop it.
+      final saved = await storage.saveRenewedTokens(
+        generation: generation,
+        accessToken: access,
+        refreshToken: refresh,
+      );
+      return saved
+          ? _RefreshOutcome(newAccessToken: access)
+          : const _RefreshOutcome();
     } on DioException catch (error) {
       final status = error.response?.statusCode;
       // 400/401: the session is gone (AUTH_SESSION_EXPIRED / _INVALID).
       // No response, 429 or 5xx: try again later, keep the session.
       if (status == 400 || status == 401) {
-        await _endSession();
+        await _endSession(generation);
       }
       // Always pass on the refresh's own error: forwarding the original
       // 401 would make callers (e.g. Startup) think the session ended and
@@ -116,10 +145,8 @@ class AuthSessionInterceptor extends QueuedInterceptor {
     }
   }
 
-  Future<void> _endSession() async {
-    if (!await storage.hasSession()) return;
-    await storage.clear();
-    onSessionEnded();
+  Future<void> _endSession(int generation) async {
+    if (await storage.clearIfCurrent(generation)) onSessionEnded();
   }
 
   static String? _errorCode(Object? body) {

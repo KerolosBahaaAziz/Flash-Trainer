@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 
 import '../../../data/errors/errors.dart';
 import '../../../data/network/api_exception.dart';
+import '../../../data/providers/session_storage.dart';
 import '../../../data/values/strings.dart';
 import '../../../data/values/keys.dart';
 import '../../../routes/route_navigation.dart';
@@ -32,7 +33,8 @@ class AuthController extends GetxController {
     required this.deleteAccountUseCase,
     required this.sendEmailVerificationUseCase,
     FlutterSecureStorage? secureStorage,
-  }) : secureStorage = secureStorage ?? const FlutterSecureStorage();
+  })  : secureStorage = secureStorage ?? const FlutterSecureStorage(),
+        session = SessionStorage(secureStorage: secureStorage);
 
   final LogoutUseCase logoutUseCase;
   final RegisterUseCase registerUseCase;
@@ -41,6 +43,10 @@ class AuthController extends GetxController {
   final DeleteAccountUseCase deleteAccountUseCase;
   final SendEmailVerificationUseCase sendEmailVerificationUseCase;
   final FlutterSecureStorage secureStorage;
+
+  /// Every token write goes through here, so the session interceptor can
+  /// tell sessions apart (see SessionStorage.generation).
+  final SessionStorage session;
 
   final isLoggingOut = false.obs;
   final isRegistering = false.obs;
@@ -250,8 +256,7 @@ class AuthController extends GetxController {
 
       final response = await deleteAccountUseCase(password, accessToken);
 
-      await secureStorage.delete(key: 'accessToken');
-      await secureStorage.delete(key: 'refreshToken');
+      await session.clear();
 
       final message = (response.data is Map && response.data['message'] != null)
           ? response.data['message'].toString()
@@ -308,14 +313,9 @@ class AuthController extends GetxController {
       final result = await loginUseCase(params);
 
       // 2. Save authentication tokens
-      await secureStorage.write(
-        key: AppKeys.accessToken,
-        value: result.tokens.accessToken,
-      );
-
-      await secureStorage.write(
-        key: AppKeys.refreshToken,
-        value: result.tokens.refreshToken,
+      await session.startSession(
+        accessToken: result.tokens.accessToken,
+        refreshToken: result.tokens.refreshToken,
       );
 
       // 3. Login succeeded
@@ -488,10 +488,8 @@ class AuthController extends GetxController {
   }
 
   Future<void> _finishRegistration(AuthTokens tokens) async {
-    await secureStorage.write(
-        key: AppKeys.accessToken, value: tokens.accessToken);
-    await secureStorage.write(
-        key: AppKeys.refreshToken, value: tokens.refreshToken);
+    await session.startSession(
+        accessToken: tokens.accessToken, refreshToken: tokens.refreshToken);
     _unconfirmedRegistration = null;
     // The server already sent the verification email while registering.
     AppErrorMsg.toastSuccess(
@@ -522,8 +520,7 @@ class AuthController extends GetxController {
       }
 
       try {
-        await secureStorage.delete(key: AppKeys.accessToken);
-        await secureStorage.delete(key: AppKeys.refreshToken);
+        await session.clear();
       } catch (_) {
         AppErrorMsg.toastError(
           msg: 'Unable to clear session. Please try again.',

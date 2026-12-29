@@ -13,29 +13,33 @@ void main() {
     storage = SessionStorage();
   });
 
-  test('saveTokens stores both tokens', () async {
-    await storage.saveTokens(accessToken: 'a1', refreshToken: 'r1');
+  test('startSession stores both tokens', () async {
+    await storage.startSession(accessToken: 'a1', refreshToken: 'r1');
 
     expect(await storage.readAccessToken(), 'a1');
     expect(await storage.readRefreshToken(), 'r1');
     expect(await storage.hasSession(), isTrue);
   });
 
-  test('saveTokens replaces the previous pair', () async {
+  test('a renewal of the current session replaces the pair', () async {
     FlutterSecureStorage.setMockInitialValues({
       AppKeys.accessToken: 'old-a',
       AppKeys.refreshToken: 'old-r',
     });
     storage = SessionStorage();
 
-    await storage.saveTokens(accessToken: 'new-a', refreshToken: 'new-r');
+    final saved = await storage.saveRenewedTokens(
+        generation: storage.generation,
+        accessToken: 'new-a',
+        refreshToken: 'new-r');
 
+    expect(saved, isTrue);
     expect(await storage.readAccessToken(), 'new-a');
     expect(await storage.readRefreshToken(), 'new-r');
   });
 
   test('clear removes both tokens', () async {
-    await storage.saveTokens(accessToken: 'a1', refreshToken: 'r1');
+    await storage.startSession(accessToken: 'a1', refreshToken: 'r1');
 
     await storage.clear();
 
@@ -47,5 +51,55 @@ void main() {
   test('no saved session', () async {
     expect(await storage.hasSession(), isFalse);
     expect(await storage.readRefreshToken(), isNull);
+  });
+
+  test('a renewal that finishes after sign-out saves nothing', () async {
+    await storage.startSession(accessToken: 'a1', refreshToken: 'r1');
+    final sentIn = storage.generation;
+
+    await storage.clear(); // sign-out while the renewal was running
+
+    expect(
+        await storage.saveRenewedTokens(
+            generation: sentIn, accessToken: 'a2', refreshToken: 'r2'),
+        isFalse);
+    expect(await storage.hasSession(), isFalse);
+  });
+
+  test("an old session's renewal doesn't overwrite a new sign-in", () async {
+    await storage.startSession(accessToken: 'a-A', refreshToken: 'r-A');
+    final sentIn = storage.generation;
+    await storage.clear();
+    await storage.startSession(accessToken: 'a-B', refreshToken: 'r-B');
+
+    await storage.saveRenewedTokens(
+        generation: sentIn, accessToken: 'a-A2', refreshToken: 'r-A2');
+
+    expect(await storage.readAccessToken(), 'a-B');
+  });
+
+  test("clearIfCurrent leaves a newer session alone", () async {
+    await storage.startSession(accessToken: 'a-A', refreshToken: 'r-A');
+    final sentIn = storage.generation;
+    await storage.startSession(accessToken: 'a-B', refreshToken: 'r-B');
+
+    expect(await storage.clearIfCurrent(sentIn), isFalse);
+    expect(await storage.readAccessToken(), 'a-B');
+    expect(await storage.clearIfCurrent(storage.generation), isTrue);
+    expect(await storage.hasSession(), isFalse);
+  });
+
+  test('a renewal racing a sign-out never restores the old session', () async {
+    await storage.startSession(accessToken: 'a1', refreshToken: 'r1');
+    final sentIn = storage.generation;
+
+    // Both start at once; whichever order they run in, no session is left.
+    await Future.wait([
+      storage.saveRenewedTokens(
+          generation: sentIn, accessToken: 'a2', refreshToken: 'r2'),
+      storage.clear(),
+    ]);
+
+    expect(await storage.hasSession(), isFalse);
   });
 }

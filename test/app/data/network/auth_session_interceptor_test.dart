@@ -23,6 +23,12 @@ class FakeServer implements HttpClientAdapter {
   /// Answer every non-refresh call with this error code instead.
   String? alwaysFailWith;
 
+  /// Runs once while the next request waits for its answer.
+  Future<void> Function()? whileRequestPending;
+
+  /// Runs while the refresh waits for its answer.
+  Future<void> Function()? whileRefreshing;
+
   int refreshCalls = 0;
   final List<String?> refreshTokensSent = [];
   final List<String?> authHeaders = [];
@@ -36,6 +42,7 @@ class FakeServer implements HttpClientAdapter {
       refreshTokensSent.add(body['refreshToken'] as String?);
       // Give queued requests time to pile up behind the refresh.
       await Future<void>.delayed(const Duration(milliseconds: 20));
+      await whileRefreshing?.call();
       if (refreshOffline) {
         throw DioException.connectionError(
             requestOptions: options, reason: 'offline');
@@ -56,6 +63,9 @@ class FakeServer implements HttpClientAdapter {
 
     final auth = options.headers['Authorization'] as String?;
     authHeaders.add(auth);
+    final pending = whileRequestPending;
+    whileRequestPending = null;
+    await pending?.call();
     if (alwaysFailWith != null) return _error(401, alwaysFailWith!);
     if (auth == 'Bearer $validToken') {
       return _json(200, {'success': true, 'data': options.path});
@@ -224,5 +234,46 @@ void main() {
     await expectLater(dio.get<dynamic>('public'), throwsA(isA<DioException>()));
 
     expect(server.refreshCalls, 0);
+  });
+
+  group('a request from a session that has since ended', () {
+    test("is not retried with the next account's token", () async {
+      server.whileRequestPending = () async {
+        // Signed out and into account B before A's answer arrived.
+        await storage.clear();
+        await storage.startSession(
+            accessToken: 'b-access', refreshToken: 'b-refresh');
+      };
+
+      await expectLater(get('a'), throwsA(isA<DioException>()));
+
+      expect(server.authHeaders, ['Bearer old-access']); // never replayed
+      expect(server.refreshCalls, 0);
+      expect(storage.accessToken, 'b-access');
+    });
+
+    test("doesn't end the next account's session", () async {
+      server.alwaysFailWith = 'AUTH_TOKEN_INVALID';
+      server.whileRequestPending = () async {
+        await storage.clear();
+        await storage.startSession(
+            accessToken: 'b-access', refreshToken: 'b-refresh');
+      };
+
+      await expectLater(get('a'), throwsA(isA<DioException>()));
+
+      expect(storage.accessToken, 'b-access');
+      expect(sessionEndedCalls, 0);
+    });
+
+    test('a renewal that finishes after sign-out is not saved', () async {
+      server.whileRefreshing = () => storage.clear(); // signed out meanwhile
+
+      await expectLater(get('a'), throwsA(isA<DioException>()));
+
+      expect(storage.accessToken, isNull);
+      expect(storage.refreshToken, isNull);
+      expect(server.authHeaders, ['Bearer old-access']); // no retry
+    });
   });
 }

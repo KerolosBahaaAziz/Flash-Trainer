@@ -33,13 +33,30 @@ class FakeSessionStorage implements SessionStorage {
   Future<String?> readRefreshToken() async => refreshToken;
 
   @override
-  Future<void> saveTokens({
+  int generation = 0;
+
+  @override
+  Future<void> startSession({
     required String accessToken,
     required String refreshToken,
   }) async {
+    generation++;
     saveCalls++;
     this.accessToken = accessToken;
     this.refreshToken = refreshToken;
+  }
+
+  @override
+  Future<bool> saveRenewedTokens({
+    required int generation,
+    required String accessToken,
+    required String refreshToken,
+  }) async {
+    if (generation != this.generation) return false;
+    saveCalls++;
+    this.accessToken = accessToken;
+    this.refreshToken = refreshToken;
+    return true;
   }
 
   @override
@@ -48,9 +65,17 @@ class FakeSessionStorage implements SessionStorage {
 
   @override
   Future<void> clear() async {
+    generation++;
     clearCalls++;
     accessToken = null;
     refreshToken = null;
+  }
+
+  @override
+  Future<bool> clearIfCurrent(int generation) async {
+    if (generation != this.generation || !await hasSession()) return false;
+    await clear();
+    return true;
   }
 }
 

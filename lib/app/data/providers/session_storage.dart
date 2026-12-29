@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:collection';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../values/keys.dart';
@@ -6,37 +9,100 @@ import '../values/keys.dart';
 ///
 /// Tokens live only in secure storage (constitution IV). "Signed in on this
 /// phone" means an access token is saved; it is not checked for expiry here.
+///
+/// Every sign-in and sign-out starts a new [generation]. A request records
+/// the generation it was sent in, so a late answer from a previous session
+/// (e.g. account A's request finishing after B signed in) can be told apart
+/// and must not change the current one: see [saveRenewedTokens] and
+/// [clearIfCurrent]. All writes run one at a time, so such a check and the
+/// write that follows can't be interleaved with a sign-in or sign-out.
 class SessionStorage {
   SessionStorage({FlutterSecureStorage? secureStorage})
       : _storage = secureStorage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
 
+  // Shared by every instance: several parts of the app create their own.
+  static int _generation = 0;
+  static bool _writing = false;
+  static final _waiting = Queue<Completer<void>>();
+
+  /// Which session is current; changes on every sign-in and sign-out.
+  int get generation => _generation;
+
   Future<String?> readAccessToken() => _storage.read(key: AppKeys.accessToken);
 
   Future<String?> readRefreshToken() =>
       _storage.read(key: AppKeys.refreshToken);
 
-  /// Saves a new pair after sign-in or a refresh. The backend rotates refresh
-  /// tokens, so both must be replaced together: the old refresh token no
-  /// longer works.
-  Future<void> saveTokens({
+  /// Saves the tokens of a new sign-in or registration.
+  Future<void> startSession({
     required String accessToken,
     required String refreshToken,
-  }) async {
-    await _storage.write(key: AppKeys.accessToken, value: accessToken);
-    await _storage.write(key: AppKeys.refreshToken, value: refreshToken);
-  }
+  }) =>
+      _serial(() async {
+        _generation++;
+        await _write(accessToken, refreshToken);
+      });
+
+  /// Saves a renewed pair for the session [generation] was taken from.
+  /// Returns false, saving nothing, when that session has since ended. The
+  /// backend rotates refresh tokens, so both are replaced together.
+  Future<bool> saveRenewedTokens({
+    required int generation,
+    required String accessToken,
+    required String refreshToken,
+  }) =>
+      _serial(() async {
+        if (generation != _generation) return false;
+        await _write(accessToken, refreshToken);
+        return true;
+      });
 
   Future<bool> hasSession() async {
     final token = await readAccessToken();
     return token != null && token.isNotEmpty;
   }
 
-  /// Removes the saved session, e.g. after a password reset signed every
-  /// device out.
-  Future<void> clear() async {
+  /// Removes the saved session (sign-out, account deleted, password reset).
+  Future<void> clear() => _serial(() async {
+        _generation++;
+        await _delete();
+      });
+
+  /// Removes the saved session only if it is still the one [generation]
+  /// was taken from and something is saved. Returns whether it did.
+  Future<bool> clearIfCurrent(int generation) => _serial(() async {
+        if (generation != _generation || !await hasSession()) return false;
+        _generation++;
+        await _delete();
+        return true;
+      });
+
+  Future<void> _write(String accessToken, String refreshToken) async {
+    await _storage.write(key: AppKeys.accessToken, value: accessToken);
+    await _storage.write(key: AppKeys.refreshToken, value: refreshToken);
+  }
+
+  Future<void> _delete() async {
     await _storage.delete(key: AppKeys.accessToken);
     await _storage.delete(key: AppKeys.refreshToken);
+  }
+
+  /// Runs [action] when no other write is running. Each waiter gets its
+  /// own completer, so nothing depends on a future made elsewhere.
+  static Future<T> _serial<T>(Future<T> Function() action) async {
+    while (_writing) {
+      final turn = Completer<void>();
+      _waiting.add(turn);
+      await turn.future;
+    }
+    _writing = true;
+    try {
+      return await action();
+    } finally {
+      _writing = false;
+      if (_waiting.isNotEmpty) _waiting.removeFirst().complete();
+    }
   }
 }
