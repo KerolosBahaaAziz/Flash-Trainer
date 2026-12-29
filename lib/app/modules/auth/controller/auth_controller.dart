@@ -291,8 +291,9 @@ class AuthController extends GetxController {
       // 3. Login succeeded
       AppErrorMsg.toastSuccess(msg: 'Welcome back!');
 
-      // Navigate to Home screen
-      Get.offAllNamed(Routes.HOME);
+      // New members fill in (or skip) onboarding first.
+      Get.offAllNamed(
+          result.user.isOnboarded ? Routes.HOME : Routes.ONBOARDING);
     } catch (e, st) {
       debugPrint('[AUTH] login failed: $e\n$st');
       AppErrorMsg.toastError(
@@ -392,8 +393,9 @@ class AuthController extends GetxController {
         msg: 'Your account has been created successfully!',
       );
 
-      // Navigate to Home screen
-      Get.offAllNamed(Routes.HOME);
+      // New members fill in (or skip) onboarding first.
+      Get.offAllNamed(
+          result.user.isOnboarded ? Routes.HOME : Routes.ONBOARDING);
     } catch (e, st) {
       debugPrint('[AUTH] register failed: $e\n$st');
       AppErrorMsg.toastError(
