@@ -143,11 +143,12 @@ class VerifyEmailController extends GetxController {
     final signedIn = await _hasSession();
     await Future<void>.delayed(messageDelay);
 
+    // Signed in: Startup picks Onboarding or Home for this account.
     if (alreadyVerified) {
-      _goTo(signedIn ? Routes.HOME : Routes.LOGIN,
+      _goTo(signedIn ? Routes.STARTUP : Routes.LOGIN,
           AppStrings.emailAlreadyVerified);
     } else if (signedIn) {
-      _goTo(Routes.HOME, AppStrings.emailVerified);
+      _goTo(Routes.STARTUP, AppStrings.emailVerified);
     } else {
       _goTo(Routes.LOGIN, AppStrings.emailVerifiedPleaseSignIn);
     }
