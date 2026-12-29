@@ -20,6 +20,7 @@ import '../modules/startup/views/startup_view.dart';
 import '../modules/training/bindings/training_binding.dart';
 import '../modules/training/views/training_view.dart';
 import '../modules/user/bindings/onboarding_binding.dart';
+import '../modules/user/bindings/profile_binding.dart';
 import '../modules/user/bindings/user_binding.dart';
 import '../modules/user/views/onboarding_view.dart';
 
@@ -80,7 +81,7 @@ class AppPages {
     GetPage(
       name: _Paths.PROFILE,
       page: () => const ProfileView(),
-      binding: AuthBinding(),
+      bindings: [AuthBinding(), UserBinding(), ProfileBinding()],
     ),
     GetPage(
       name: _Paths.CHANGE_PASSWORD,

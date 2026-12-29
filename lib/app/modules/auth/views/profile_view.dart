@@ -10,6 +10,7 @@ import '../../../data/widgets/reusable_main_app.dart';
 import '../../../data/widgets/reusable_text.dart';
 import '../../../data/widgets/reusable_text_field.dart';
 import '../../../routes/app_pages.dart';
+import '../../user/views/widgets/profile_details_section.dart';
 import '../controller/auth_controller.dart';
 
 class ProfileView extends GetView<AuthController> {
@@ -190,7 +191,12 @@ class ProfileView extends GetView<AuthController> {
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(height: 25.h),
+            SizedBox(height: 15.h),
+
+            // Account details (name, email, profile values)
+            const ProfileDetailsSection(),
+
+            SizedBox(height: 10.h),
 
             // Change Password Option
             Container(
