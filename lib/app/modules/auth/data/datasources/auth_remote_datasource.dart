@@ -138,7 +138,9 @@ class AuthRemoteDataSource {
     required String accessToken,
   }) async {
     try {
-      final response = await client.dio.post<Map<String, dynamic>>(
+      // Backend: DELETE /api/v1/users/me with the password in the body
+      // (src/modules/auth/account/account.controller.ts).
+      final response = await client.dio.delete<Map<String, dynamic>>(
         ApiEndpoints.deleteAccount,
         data: {'password': password},
         options: Options(
