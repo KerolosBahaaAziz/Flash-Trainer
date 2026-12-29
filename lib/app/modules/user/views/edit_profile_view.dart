@@ -22,12 +22,25 @@ class EditProfileView extends GetView<EditProfileController> {
 
   @override
   Widget build(BuildContext context) {
+    // No going back while saving: the save closes this screen when it
+    // finishes, and would otherwise close Profile instead.
+    return Obx(
+      () => PopScope(
+        canPop: !controller.isSubmitting.value,
+        child: _content(),
+      ),
+    );
+  }
+
+  Widget _content() {
     return ReusableBackground(
       children: [
         ReusableAppBar(
           title: AppStrings.editProfile,
           leftIcon: Icons.arrow_back_ios_new,
-          leftOnTap: () => Get.back(),
+          leftOnTap: () {
+            if (!controller.isSubmitting.value) Get.back();
+          },
         ),
         ReusableMain(
           children: [

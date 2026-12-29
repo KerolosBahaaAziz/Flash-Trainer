@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flash_trainer_app_bloc/app/data/providers/session_storage.dart';
 import 'package:flash_trainer_app_bloc/app/data/values/keys.dart';
 import 'package:flash_trainer_app_bloc/app/data/values/strings.dart';
 import 'package:flash_trainer_app_bloc/app/modules/auth/domain/repositories/auth_repository.dart';
+import 'package:flash_trainer_app_bloc/app/modules/user/domain/entities/user_account.dart';
 import 'package:flash_trainer_app_bloc/app/modules/user/domain/repositories/user_repository.dart';
 import 'package:flash_trainer_app_bloc/app/routes/app_pages.dart';
 import 'package:flash_trainer_app_bloc/app/routes/route_stack_observer.dart';
@@ -104,5 +107,32 @@ void main() {
     await tester.pumpAndSettle();
 
     await expectWorkingSignIn(tester);
+  });
+
+  testWidgets('Back is ignored while Edit Profile is saving', (tester) async {
+    final save = Completer<UserAccount>();
+    users.onUpdateProfile = (_) => save.future;
+    await pumpApp(tester);
+    Get.toNamed(Routes.PROFILE);
+    await tester.pumpAndSettle();
+    Get.toNamed(Routes.EDIT_PROFILE, arguments: fullAccount);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'New Name');
+    await tester.ensureVisible(find.text(AppStrings.saveChanges));
+    await tester.tap(find.text(AppStrings.saveChanges));
+    await tester.pump();
+
+    // The spinner never settles, so pump fixed times while saving.
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.binding.handlePopRoute(); // system back
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(Get.currentRoute, Routes.EDIT_PROFILE);
+
+    save.complete(fullAccount);
+    await tester.pumpAndSettle();
+    expect(Get.currentRoute, Routes.PROFILE); // only Edit Profile closed
+    await tester.pump(const Duration(seconds: 3)); // toast timer
   });
 }
