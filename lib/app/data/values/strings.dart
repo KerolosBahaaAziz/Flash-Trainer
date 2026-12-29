@@ -193,4 +193,7 @@ class AppStrings {
   static const String registrationUnconfirmed =
       "We couldn't confirm your registration. Check your connection and try again.";
   static const String tryAgain = "Try again";
+
+  static const String phoneInvalid =
+      "Enter a valid Egyptian mobile number, e.g. 01012345678";
 }

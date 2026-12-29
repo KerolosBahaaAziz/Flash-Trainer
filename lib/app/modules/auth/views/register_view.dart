@@ -12,6 +12,7 @@ import '../../../data/widgets/reusable_text.dart';
 import '../../../data/widgets/reusable_text_field.dart';
 import '../../../routes/app_pages.dart';
 import '../controller/auth_controller.dart';
+import '../controller/phone_number.dart';
 
 class RegisterView extends GetView<AuthController> {
   const RegisterView({super.key});
@@ -71,6 +72,7 @@ class RegisterView extends GetView<AuthController> {
               controller: controller.phoneController,
               keyboardType: TextInputType.phone,
               prefixIcon: Icons.phone_outlined,
+              prefixText: egyptCountryCode,
             ),
 
             // Password Input

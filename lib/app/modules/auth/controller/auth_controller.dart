@@ -12,6 +12,7 @@ import '../../../data/values/strings.dart';
 import '../../../data/values/keys.dart';
 import '../../../routes/route_navigation.dart';
 import '../domain/entities/auth_tokens.dart';
+import 'phone_number.dart';
 import '../domain/entities/change_password_params.dart';
 import '../domain/entities/login_params.dart';
 import '../domain/entities/register_params.dart';
@@ -356,6 +357,11 @@ class AuthController extends GetxController {
       AppErrorMsg.toastError(msg: 'Please enter your phone number');
       return;
     }
+    final internationalPhone = toEgyptianE164(phone);
+    if (internationalPhone == null) {
+      AppErrorMsg.toastError(msg: AppStrings.phoneInvalid);
+      return;
+    }
     if (password.isEmpty) {
       AppErrorMsg.toastError(msg: 'Please enter a password');
       return;
@@ -377,7 +383,7 @@ class AuthController extends GetxController {
       email: email,
       password: password,
       passwordConfirmation: passwordConfirmation,
-      phone: phone,
+      phone: internationalPhone,
       deviceName: deviceName,
       deviceOs: deviceOs,
     );

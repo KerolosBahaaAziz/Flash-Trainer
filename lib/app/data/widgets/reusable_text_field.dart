@@ -13,6 +13,9 @@ class ReusableTextField extends StatelessWidget {
   final Widget? suffixIcon;
   final IconData? prefixIcon;
 
+  /// Fixed text shown before the input, e.g. a country code.
+  final String? prefixText;
+
   const ReusableTextField({
     super.key,
     required this.hintText,
@@ -25,6 +28,7 @@ class ReusableTextField extends StatelessWidget {
     this.controller,
     this.suffixIcon,
     this.prefixIcon,
+    this.prefixText,
   });
 
   @override
@@ -53,6 +57,22 @@ class ReusableTextField extends StatelessWidget {
             Container(
               margin: EdgeInsets.only(left: 15.w),
               child: Icon(prefixIcon, color: Colors.grey.shade600, size: 20.sp),
+            ),
+          if (prefixText != null)
+            Container(
+              margin: EdgeInsets.only(left: 10.w),
+              padding: EdgeInsets.only(right: 10.w),
+              decoration: BoxDecoration(
+                border: Border(right: BorderSide(color: Colors.grey.shade400)),
+              ),
+              child: Text(
+                prefixText!,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           Expanded(
             child: Container(
