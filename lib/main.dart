@@ -70,6 +70,9 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         initialRoute: AppPages.INITIAL,
         getPages: AppPages.routes,
+        // No Android "stretch" when a screen is scrolled past its end.
+        scrollBehavior:
+            const MaterialScrollBehavior().copyWith(overscroll: false),
         // Lets Forgot Password's "Back to sign in" see if Sign In is underneath.
         navigatorObservers: [RouteStackObserver.instance],
       ),
