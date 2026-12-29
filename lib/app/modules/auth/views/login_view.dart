@@ -21,7 +21,7 @@ class LoginView extends GetView<AuthController> {
     return ReusableBackground(
       children: [
         ReusableAppBar(
-          title: AppStrings.login,
+          title: '',
           leftIcon: Icons.arrow_back_ios_new,
           leftOnTap: () => Get.back(),
         ),
