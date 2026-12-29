@@ -1,3 +1,9 @@
+import 'package:flash_trainer_app_bloc/app/data/network/dio_client.dart';
+import 'package:flash_trainer_app_bloc/app/data/providers/session_storage.dart';
+import 'package:flash_trainer_app_bloc/app/modules/user/data/datasources/user_remote_datasource.dart';
+import 'package:flash_trainer_app_bloc/app/modules/user/data/models/onboarding_request.dart';
+import 'package:flash_trainer_app_bloc/app/modules/user/data/models/update_profile_request.dart';
+import 'package:flash_trainer_app_bloc/app/modules/user/data/models/user_account_response.dart';
 import 'package:flash_trainer_app_bloc/app/modules/user/domain/entities/gender.dart';
 import 'package:flash_trainer_app_bloc/app/modules/user/domain/entities/profile_changes.dart';
 import 'package:flash_trainer_app_bloc/app/modules/user/domain/entities/profile_details.dart';
@@ -57,4 +63,36 @@ class FakeUserRepository implements UserRepository {
     updateCalls.add(changes);
     return onUpdateProfile!(changes);
   }
+}
+
+/// Data source whose calls run the given handlers and record their input.
+class FakeUserRemoteDataSource implements UserRemoteDataSource {
+  Future<UserAccountResponse> Function()? onGetMe;
+  Future<UserAccountResponse> Function(OnboardingRequest request)?
+      onCompleteOnboarding;
+  Future<UserAccountResponse> Function(UpdateProfileRequest request)?
+      onUpdateProfile;
+
+  OnboardingRequest? lastOnboardingRequest;
+  UpdateProfileRequest? lastUpdateRequest;
+
+  @override
+  Future<UserAccountResponse> getMe() => onGetMe!();
+
+  @override
+  Future<UserAccountResponse> completeOnboarding(OnboardingRequest request) {
+    lastOnboardingRequest = request;
+    return onCompleteOnboarding!(request);
+  }
+
+  @override
+  Future<UserAccountResponse> updateProfile(UpdateProfileRequest request) {
+    lastUpdateRequest = request;
+    return onUpdateProfile!(request);
+  }
+
+  @override
+  DioClient get client => throw UnimplementedError();
+  @override
+  SessionStorage get session => throw UnimplementedError();
 }
