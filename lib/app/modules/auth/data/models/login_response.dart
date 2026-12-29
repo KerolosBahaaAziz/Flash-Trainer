@@ -32,6 +32,7 @@ class LoginResponse {
         isEmailVerified: u['isEmailVerified'] as bool? ?? false,
         phone: u['phone']?.toString(),
         createdAt: date(u['createdAt']),
+        isOnboarded: u['isOnboarded'] as bool? ?? false,
       ),
       tokens: AuthTokens(
         tokenType: t['tokenType'].toString(),
