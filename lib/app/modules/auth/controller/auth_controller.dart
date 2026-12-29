@@ -8,7 +8,6 @@ import 'package:get/get.dart';
 
 import '../../../data/errors/errors.dart';
 import '../../../data/values/keys.dart';
-import '../../../routes/app_pages.dart';
 import '../../../routes/route_navigation.dart';
 import '../domain/entities/change_password_params.dart';
 import '../domain/entities/login_params.dart';
@@ -292,9 +291,10 @@ class AuthController extends GetxController {
       // 3. Login succeeded
       AppErrorMsg.toastSuccess(msg: 'Welcome back!');
 
-      // New members fill in (or skip) onboarding first.
-      Get.offAllNamed(
-          result.user.isOnboarded ? Routes.HOME : Routes.ONBOARDING);
+      // Startup decides: verify email, onboarding or Home. Going there
+      // (not straight to the next screen) also lets this screen's
+      // AuthController be disposed cleanly (see restartFromStartup).
+      restartFromStartup();
     } catch (e, st) {
       debugPrint('[AUTH] login failed: $e\n$st');
       AppErrorMsg.toastError(
@@ -394,9 +394,10 @@ class AuthController extends GetxController {
         msg: 'Your account has been created successfully!',
       );
 
-      // New members fill in (or skip) onboarding first.
-      Get.offAllNamed(
-          result.user.isOnboarded ? Routes.HOME : Routes.ONBOARDING);
+      // Startup decides: verify email, onboarding or Home. Going there
+      // (not straight to the next screen) also lets this screen's
+      // AuthController be disposed cleanly (see restartFromStartup).
+      restartFromStartup();
     } catch (e, st) {
       debugPrint('[AUTH] register failed: $e\n$st');
       AppErrorMsg.toastError(
