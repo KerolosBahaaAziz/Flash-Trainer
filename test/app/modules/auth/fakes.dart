@@ -107,6 +107,8 @@ class FakeAuthRepository implements AuthRepository {
   Future<EmailVerificationResult> Function(String token)? onConfirmEmail;
   Future<void> Function(String accessToken)? onSendVerification;
   Future<BaseResponse> Function(String email)? onForgetPassword;
+  Future<RegisterResult> Function(RegisterParams params)? onRegister;
+  Future<LoginResult> Function(LoginParams params)? onLogin;
 
   @override
   Future<EmailVerificationResult> confirmEmailVerification(String token) =>
@@ -130,10 +132,11 @@ class FakeAuthRepository implements AuthRepository {
   Future<BaseResponse> deleteAccount(String password, String accessToken) =>
       throw UnimplementedError();
   @override
-  Future<LoginResult> login(LoginParams params) => throw UnimplementedError();
+  Future<LoginResult> login(LoginParams params) =>
+      onLogin?.call(params) ?? (throw UnimplementedError());
   @override
   Future<void> logout(String refreshToken) => throw UnimplementedError();
   @override
   Future<RegisterResult> register(RegisterParams params) =>
-      throw UnimplementedError();
+      onRegister?.call(params) ?? (throw UnimplementedError());
 }

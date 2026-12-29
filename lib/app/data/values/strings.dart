@@ -187,4 +187,10 @@ class AppStrings {
   static const String pleaseWaitBeforeResend =
       "Please wait a moment before asking for another email.";
   static const String signOut = "Sign out";
+
+  // Registration whose answer never arrived
+  static const String stillWorking = "Still working on your registration...";
+  static const String registrationUnconfirmed =
+      "We couldn't confirm your registration. Check your connection and try again.";
+  static const String tryAgain = "Try again";
 }

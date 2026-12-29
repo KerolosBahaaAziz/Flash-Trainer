@@ -127,10 +127,26 @@ class RegisterView extends GetView<AuthController> {
                         ),
                       ),
                     )
-                  : ReusableButton(
-                      title: AppStrings.register,
-                      onTap: controller.onRegisterPressed,
-                    ),
+                  : controller.registrationUnconfirmed.value
+                      ? Column(
+                          children: [
+                            const ReusableText(
+                              text: AppStrings.registrationUnconfirmed,
+                              fontSize: 13,
+                              textColor: AppColors.errorColor,
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: 10.h),
+                            ReusableButton(
+                              title: AppStrings.tryAgain,
+                              onTap: controller.retryUnconfirmedRegistration,
+                            ),
+                          ],
+                        )
+                      : ReusableButton(
+                          title: AppStrings.register,
+                          onTap: controller.onRegisterPressed,
+                        ),
             ),
 
             SizedBox(height: 15.h),

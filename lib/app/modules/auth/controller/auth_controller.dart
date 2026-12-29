@@ -7,8 +7,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
 import '../../../data/errors/errors.dart';
+import '../../../data/network/api_exception.dart';
+import '../../../data/values/strings.dart';
 import '../../../data/values/keys.dart';
 import '../../../routes/route_navigation.dart';
+import '../domain/entities/auth_tokens.dart';
 import '../domain/entities/change_password_params.dart';
 import '../domain/entities/login_params.dart';
 import '../domain/entities/register_params.dart';
@@ -384,59 +387,109 @@ class AuthController extends GetxController {
 
   // MARK: Register API Call
 
+  /// The registration whose result never arrived (timeout or lost
+  /// connection), kept so "Try again" can confirm it without retyping.
+  RegisterParams? _unconfirmedRegistration;
+
+  /// True when a registration may or may not have been created and the
+  /// last attempt to find out also got no answer.
+  final registrationUnconfirmed = false.obs;
+
   Future<void> register(RegisterParams params) async {
     if (isRegistering.value) return;
-
     isRegistering.value = true;
-
+    registrationUnconfirmed.value = false;
     try {
-      // 1. Call register API
       final result = await registerUseCase(params);
-
-      // 2. Save authentication tokens
-      await secureStorage.write(
-        key: AppKeys.accessToken,
-        value: result.tokens.accessToken,
-      );
-
-      await secureStorage.write(
-        key: AppKeys.refreshToken,
-        value: result.tokens.refreshToken,
-      );
-
-      // 3. Send verification email in background
-      unawaited(
-        sendVerificationInBackground(
-          result.tokens.accessToken,
-        ),
-      );
-
-      // 4. Registration succeeded
-      AppErrorMsg.toastSuccess(
-        msg: 'Your account has been created successfully!',
-      );
-
-      // Startup decides: verify email, onboarding or Home.
-      clearForms();
-      restartFromStartup();
+      await _finishRegistration(result.tokens);
+    } on ApiException catch (e) {
+      if (e.statusCode == null) {
+        // No answer: the server may still have created the account (it
+        // sends the verification email before replying). Find out.
+        AppErrorMsg.toastInfo(msg: AppStrings.stillWorking);
+        await _confirmRegistration(params);
+      } else {
+        AppErrorMsg.toastError(msg: e.toString());
+      }
     } catch (e, st) {
       debugPrint('[AUTH] register failed: $e\n$st');
-      AppErrorMsg.toastError(
-        msg: e.toString().replaceFirst('Exception: ', ''),
-      );
+      AppErrorMsg.toastError(msg: e.toString().replaceFirst('Exception: ', ''));
     } finally {
       isRegistering.value = false;
     }
   }
 
-  // MARK: Email Verification
-
-  Future<void> sendVerificationInBackground(String accessToken) async {
+  /// "Try again" after [registrationUnconfirmed].
+  Future<void> retryUnconfirmedRegistration() async {
+    final params = _unconfirmedRegistration;
+    if (params == null || isRegistering.value) return;
+    isRegistering.value = true;
+    registrationUnconfirmed.value = false;
     try {
-      await sendEmailVerificationUseCase(accessToken: accessToken);
-    } catch (_) {
-      // Do not interrupt registration flow if sending verification email fails.
+      await _confirmRegistration(params);
+    } finally {
+      isRegistering.value = false;
     }
+  }
+
+  /// Sends the same registration again. If every identity field is now
+  /// taken, it may be our own first attempt, so sign in with the same
+  /// email and password: success proves the account is ours.
+  Future<void> _confirmRegistration(RegisterParams params) async {
+    try {
+      final result = await registerUseCase(params);
+      await _finishRegistration(result.tokens);
+      return;
+    } on ApiException catch (e) {
+      if (e.statusCode == null) return _markUnconfirmed(params);
+      if (!_allIdentityTaken(e, params)) {
+        _unconfirmedRegistration = null;
+        AppErrorMsg.toastError(msg: e.toString());
+        return;
+      }
+      try {
+        final result = await loginUseCase(LoginParams(
+          identifier: params.email,
+          password: params.password,
+          deviceName: params.deviceName,
+          deviceOs: params.deviceOs,
+        ));
+        await _finishRegistration(result.tokens);
+      } on ApiException catch (loginError) {
+        if (loginError.statusCode == null) return _markUnconfirmed(params);
+        // Not ours (AUTH_INVALID_CREDENTIALS): show the "already taken"
+        // errors from the register attempt.
+        _unconfirmedRegistration = null;
+        AppErrorMsg.toastError(msg: e.toString());
+      }
+    }
+  }
+
+  bool _allIdentityTaken(ApiException e, RegisterParams params) {
+    if (e.statusCode != 409) return false;
+    final codes = e.details.map((d) => d.code).toSet();
+    return codes.contains('USER_EMAIL_TAKEN') &&
+        codes.contains('USER_USERNAME_TAKEN') &&
+        (params.phone.isEmpty || codes.contains('USER_PHONE_TAKEN'));
+  }
+
+  void _markUnconfirmed(RegisterParams params) {
+    _unconfirmedRegistration = params;
+    registrationUnconfirmed.value = true;
+  }
+
+  Future<void> _finishRegistration(AuthTokens tokens) async {
+    await secureStorage.write(
+        key: AppKeys.accessToken, value: tokens.accessToken);
+    await secureStorage.write(
+        key: AppKeys.refreshToken, value: tokens.refreshToken);
+    _unconfirmedRegistration = null;
+    // The server already sent the verification email while registering.
+    AppErrorMsg.toastSuccess(
+        msg: 'Your account has been created successfully!');
+    // Startup decides: verify email, onboarding or Home.
+    clearForms();
+    restartFromStartup();
   }
 
   // MARK: Logout
