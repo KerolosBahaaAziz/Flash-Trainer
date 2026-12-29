@@ -17,6 +17,9 @@ import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/training/bindings/training_binding.dart';
 import '../modules/training/views/training_view.dart';
+import '../modules/user/bindings/onboarding_binding.dart';
+import '../modules/user/bindings/user_binding.dart';
+import '../modules/user/views/onboarding_view.dart';
 
 part 'app_routes.dart';
 
@@ -75,6 +78,11 @@ class AppPages {
       name: _Paths.CHANGE_PASSWORD,
       page: () => const ChangePasswordView(),
       binding: AuthBinding(),
+    ),
+    GetPage(
+      name: _Paths.ONBOARDING,
+      page: () => const OnboardingView(),
+      bindings: [UserBinding(), OnboardingBinding()],
     ),
   ];
 }
