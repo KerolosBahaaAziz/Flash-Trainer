@@ -112,9 +112,21 @@ class StartTrainingController extends GetxController {
     }
   }
 
+  int _sensingMethodToCode(String method) {
+    switch (method.toLowerCase()) {
+      case 'touch':
+        return 1;
+      case 'motion':
+        return 2;
+      default:
+        return 1;
+    }
+  }
+
   /// Builds the formatted configuration payload array string for Home Base training:
-  /// "3,<training_time_in_ms>,<on_act_of_ms>,<home_pod>,<home_color>,<other_color>,<pod_seq>"
+  /// "3,<sensing_type>,<training_time_in_ms>,<on_act_of_ms>,<home_pod>,<home_color>,<other_color>,<pod_seq>"
   String buildHomeBasePayload() {
+    final int sensingType = _sensingMethodToCode(sensingMethod.value);
     final int trainingTimeMs = calculatedTrainingSeconds * 1000;
     final double onActOffSec =
         double.tryParse(onActOffController.text.trim()) ?? 0.5;
@@ -122,14 +134,15 @@ class StartTrainingController extends GetxController {
     final int homePod = homePodIndex.value;
     final int homeColor = _colorToCode(homePodColor.value);
     final int otherColor = _colorToCode(targetPodColor.value);
-    final String podSeq = allPodsSelected.join('-');
+    final String podSeq = allPodsSelected.join(',');
 
-    return "3,$trainingTimeMs,$onActOffMs,$homePod,$homeColor,$otherColor,$podSeq";
+    return "3,$sensingType,$trainingTimeMs,$onActOffMs,$homePod,$homeColor,$otherColor,$podSeq";
   }
 
   /// Constructs the formatted payload string according to the selected training mode
   String buildBluetoothPayloadForSelectedMode() {
     final mode = selectedTrainingMode.value;
+    final int sensingType = _sensingMethodToCode(sensingMethod.value);
 
     if (mode == 'Home base' || mode == 'Home Base') {
       return buildHomeBasePayload();
@@ -140,8 +153,8 @@ class StartTrainingController extends GetxController {
       final int onActOffMs = (onActOffSec * 1000).toInt();
       final int genColor = _colorToCode(generalPodColor.value);
       final int diffColor = _colorToCode(differentPodColor.value);
-      final String podSeq = allPodsSelected.join('-');
-      return "1,$trainingTimeMs,$onActOffMs,$genColor,$diffColor,$podSeq";
+      final String podSeq = allPodsSelected.join(',');
+      return "1,$sensingType,$trainingTimeMs,$onActOffMs,$genColor,$diffColor,$podSeq";
     } else if (mode == 'Focus') {
       final int trainingTimeMs = calculatedTrainingSeconds * 1000;
       final double onActOffSec =
@@ -149,8 +162,8 @@ class StartTrainingController extends GetxController {
       final int onActOffMs = (onActOffSec * 1000).toInt();
       final int targetCol = _colorToCode(focusTargetColor.value);
       final int distractCol = _colorToCode(focusDistractionColor.value);
-      final String podSeq = allPodsSelected.join('-');
-      return "2,$trainingTimeMs,$onActOffMs,$targetCol,$distractCol,$podSeq";
+      final String podSeq = allPodsSelected.join(',');
+      return "2,$sensingType,$trainingTimeMs,$onActOffMs,$targetCol,$distractCol,$podSeq";
     } else {
       // Sequence / Normal
       final int trainingTimeMs = calculatedTrainingSeconds * 1000;
@@ -158,8 +171,8 @@ class StartTrainingController extends GetxController {
           double.tryParse(onActOffController.text.trim()) ?? 0.5;
       final int onActOffMs = (onActOffSec * 1000).toInt();
       final int targetCol = _colorToCode(targetPodColor.value);
-      final String podSeq = allPodsSelected.join('-');
-      return "4,$trainingTimeMs,$onActOffMs,$targetCol,$podSeq";
+      final String podSeq = allPodsSelected.join(',');
+      return "4,$sensingType,$trainingTimeMs,$onActOffMs,$targetCol,$podSeq";
     }
   }
 
@@ -233,7 +246,7 @@ class StartTrainingController extends GetxController {
     final String configPayload = buildBluetoothPayloadForSelectedMode();
     bluetoothServices.sendMessage(
       configPayload,
-      AppKeys.bleCharPlaceholder,
+      AppKeys.setupTraining,
     );
 
     await Future.delayed(const Duration(milliseconds: 500));
