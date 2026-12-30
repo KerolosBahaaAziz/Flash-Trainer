@@ -134,4 +134,66 @@ class AppStrings {
   static const String checkYourEmail =
       "Check your email: the link is valid for 1 hour";
   static const String backToSignIn = "Back to sign in";
+
+  // Onboarding & Profile details (reuses fullName, username, email, phone,
+  // retry and connectionProblem above)
+  static const String onboardingTitle = "Tell us about yourself";
+  static const String onboardingSubtitle =
+      "Everything here is optional. You can change it later in your profile.";
+  static const String continueLabel = "Continue";
+  static const String skip = "Skip";
+  static const String dateOfBirth = "Date of Birth";
+  static const String selectDateOfBirth = "Select your date of birth";
+  static const String gender = "Gender";
+  static const String genderMale = "Male";
+  static const String genderFemale = "Female";
+  static const String genderPreferNotToSay = "Prefer not to say";
+  static const String heightCm = "Height (cm)";
+  static const String weightKg = "Weight (kg)";
+  static const String heightHint = "e.g. 178.5";
+  static const String weightHint = "e.g. 72.3";
+  static const String cm = "cm";
+  static const String kg = "kg";
+  static const String editProfile = "Edit Profile";
+  static const String saveChanges = "Save";
+  static const String clear = "Clear";
+  static const String notEnteredYet = "Not entered yet";
+  static const String notVerified = "Not verified";
+  static const String checkingAccount = "Checking your account…";
+  static const String sessionEnded =
+      "Your session has ended. Please sign in again.";
+  static const String profileUpdated = "Profile updated";
+  static const String heightInvalid =
+      "Enter a height between 50 and 272 cm, with at most one decimal (e.g. 178.5).";
+  static const String weightInvalid =
+      "Enter a weight between 20 and 500 kg, with at most one decimal (e.g. 72.3).";
+  static const String fullNameRequired = "Enter your full name.";
+  static const String fullNameTooLong =
+      "Full name can be at most 100 characters.";
+  static const String dateOfBirthInFuture =
+      "Date of birth can't be in the future.";
+  static const String dateOfBirthTooOld =
+      "Date of birth can't be more than 120 years ago.";
+
+  // Email verification required (reuses verificationEmailSent)
+  static const String verifyYourEmail = "Verify your email";
+  static const String verifyEmailMessage =
+      "We sent a verification link to the address below. Open it on this phone to start using Flash Trainer.";
+  static const String resendEmail = "Resend email";
+  static String resendIn(int seconds) => "Resend in ${seconds}s";
+  static const String verifiedContinue = "I've verified my email";
+  static const String emailNotVerifiedYet =
+      "Your email isn't verified yet. Open the link we sent you.";
+  static const String pleaseWaitBeforeResend =
+      "Please wait a moment before asking for another email.";
+  static const String signOut = "Sign out";
+
+  // Registration whose answer never arrived
+  static const String stillWorking = "Still working on your registration...";
+  static const String registrationUnconfirmed =
+      "We couldn't confirm your registration. Check your connection and try again.";
+  static const String tryAgain = "Try again";
+
+  static const String phoneInvalid =
+      "Enter a valid Egyptian mobile number, e.g. 01012345678";
 }

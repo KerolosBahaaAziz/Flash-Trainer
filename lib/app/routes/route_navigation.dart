@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import 'app_pages.dart';
 import 'route_stack_observer.dart';
 
 bool isInStack(String route) => RouteStackObserver.instance.contains(route);
@@ -20,3 +21,8 @@ void showOnly(String route) {
     Get.offAllNamed(route);
   }
 }
+
+/// Starts again from the Startup screen, which then opens Sign In, Verify
+/// email, Onboarding or Home. Use after signing in, signing out, deleting
+/// the account or when the session ended.
+void restartFromStartup() => Get.offAllNamed(Routes.STARTUP);

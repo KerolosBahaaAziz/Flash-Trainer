@@ -83,17 +83,23 @@ class AuthBinding extends Bindings {
       fenix: true,
     );
 
-    // Controller
-    Get.lazyPut<AuthController>(
-      () => AuthController(
-          logoutUseCase: Get.find<LogoutUseCase>(),
-          registerUseCase: Get.find<RegisterUseCase>(),
-          loginUseCase: Get.find<LoginUseCase>(),
-          changePasswordUseCase: Get.find<ChangePasswordUseCase>(),
-          sendEmailVerificationUseCase:
-              Get.find<SendEmailVerificationUseCase>(),
-          deleteAccountUseCase: Get.find<DeleteAccountUseCase>()),
-      fenix: true,
-    );
+    // Controller: one for the whole app, never deleted. Sign In, Register,
+    // Profile and Verify email all share it; if GetX deleted it when one of
+    // those routes went away, the next screen's text fields would be left
+    // with disposed controllers (GetX deletes whatever instance is
+    // registered at that moment). Sign-out clears the fields instead.
+    if (!Get.isRegistered<AuthController>()) {
+      Get.put<AuthController>(
+        AuthController(
+            logoutUseCase: Get.find<LogoutUseCase>(),
+            registerUseCase: Get.find<RegisterUseCase>(),
+            loginUseCase: Get.find<LoginUseCase>(),
+            changePasswordUseCase: Get.find<ChangePasswordUseCase>(),
+            sendEmailVerificationUseCase:
+                Get.find<SendEmailVerificationUseCase>(),
+            deleteAccountUseCase: Get.find<DeleteAccountUseCase>()),
+        permanent: true,
+      );
+    }
   }
 }

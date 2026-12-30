@@ -7,8 +7,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
 import '../../../data/errors/errors.dart';
+import '../../../data/network/api_exception.dart';
+import '../../../data/providers/session_storage.dart';
+import '../../../data/values/strings.dart';
 import '../../../data/values/keys.dart';
-import '../../../routes/app_pages.dart';
+import '../../../routes/route_navigation.dart';
+import '../domain/entities/auth_tokens.dart';
+import 'phone_number.dart';
 import '../domain/entities/change_password_params.dart';
 import '../domain/entities/login_params.dart';
 import '../domain/entities/register_params.dart';
@@ -28,7 +33,8 @@ class AuthController extends GetxController {
     required this.deleteAccountUseCase,
     required this.sendEmailVerificationUseCase,
     FlutterSecureStorage? secureStorage,
-  }) : secureStorage = secureStorage ?? const FlutterSecureStorage();
+  })  : secureStorage = secureStorage ?? const FlutterSecureStorage(),
+        session = SessionStorage(secureStorage: secureStorage);
 
   final LogoutUseCase logoutUseCase;
   final RegisterUseCase registerUseCase;
@@ -37,6 +43,10 @@ class AuthController extends GetxController {
   final DeleteAccountUseCase deleteAccountUseCase;
   final SendEmailVerificationUseCase sendEmailVerificationUseCase;
   final FlutterSecureStorage secureStorage;
+
+  /// Every token write goes through here, so the session interceptor can
+  /// tell sessions apart (see SessionStorage.generation).
+  final SessionStorage session;
 
   final isLoggingOut = false.obs;
   final isRegistering = false.obs;
@@ -91,6 +101,32 @@ class AuthController extends GetxController {
 
   void toggleConfirmNewPasswordVisibility() {
     isConfirmNewPasswordVisible.value = !isConfirmNewPasswordVisible.value;
+  }
+
+  /// Empties every form field. This controller lives for the whole app
+  /// (see AuthBinding), so the next member must not see the previous
+  /// one's input.
+  void clearForms() {
+    for (final field in [
+      fullNameController,
+      usernameController,
+      emailController,
+      passwordController,
+      confirmPasswordController,
+      phoneController,
+      loginIdentifierController,
+      loginPasswordController,
+      currentPasswordController,
+      newPasswordController,
+      confirmNewPasswordController,
+    ]) {
+      field.clear();
+    }
+    // The pending registration holds the previous member's password, and
+    // one still waiting for the server must not bring it back.
+    _registrationAttempt++;
+    _unconfirmedRegistration = null;
+    registrationUnconfirmed.value = false;
   }
 
   @override
@@ -211,25 +247,26 @@ class AuthController extends GetxController {
     isDeletingAccount.value = true;
 
     try {
-      final accessToken = await secureStorage.read(key: 'accessToken');
+      final accessToken = await session.readAccessToken();
 
       if (accessToken == null || accessToken.isEmpty) {
         AppErrorMsg.toastError(msg: 'Session expired. Please log in again.');
-        Get.offAllNamed(Routes.LOGIN);
+        clearForms();
+        restartFromStartup();
         return;
       }
 
       final response = await deleteAccountUseCase(password, accessToken);
 
-      await secureStorage.delete(key: 'accessToken');
-      await secureStorage.delete(key: 'refreshToken');
+      await session.clear();
 
       final message = (response.data is Map && response.data['message'] != null)
           ? response.data['message'].toString()
           : 'Your account has been deleted successfully.';
 
       AppErrorMsg.toastSuccess(msg: message);
-      Get.offAllNamed(Routes.LOGIN);
+      clearForms();
+      restartFromStartup();
     } catch (e) {
       AppErrorMsg.toastError(
         msg: e.toString().replaceFirst('Exception: ', ''),
@@ -278,21 +315,17 @@ class AuthController extends GetxController {
       final result = await loginUseCase(params);
 
       // 2. Save authentication tokens
-      await secureStorage.write(
-        key: AppKeys.accessToken,
-        value: result.tokens.accessToken,
-      );
-
-      await secureStorage.write(
-        key: AppKeys.refreshToken,
-        value: result.tokens.refreshToken,
+      await session.startSession(
+        accessToken: result.tokens.accessToken,
+        refreshToken: result.tokens.refreshToken,
       );
 
       // 3. Login succeeded
       AppErrorMsg.toastSuccess(msg: 'Welcome back!');
 
-      // Navigate to Home screen
-      Get.offAllNamed(Routes.HOME);
+      // Startup decides: verify email, onboarding or Home.
+      clearForms();
+      restartFromStartup();
     } catch (e, st) {
       debugPrint('[AUTH] login failed: $e\n$st');
       AppErrorMsg.toastError(
@@ -329,6 +362,11 @@ class AuthController extends GetxController {
       AppErrorMsg.toastError(msg: 'Please enter your phone number');
       return;
     }
+    final internationalPhone = toEgyptianE164(phone);
+    if (internationalPhone == null) {
+      AppErrorMsg.toastError(msg: AppStrings.phoneInvalid);
+      return;
+    }
     if (password.isEmpty) {
       AppErrorMsg.toastError(msg: 'Please enter a password');
       return;
@@ -350,7 +388,7 @@ class AuthController extends GetxController {
       email: email,
       password: password,
       passwordConfirmation: passwordConfirmation,
-      phone: phone,
+      phone: internationalPhone,
       deviceName: deviceName,
       deviceOs: deviceOs,
     );
@@ -360,58 +398,123 @@ class AuthController extends GetxController {
 
   // MARK: Register API Call
 
+  /// The registration whose result never arrived (timeout or lost
+  /// connection), kept so "Try again" can confirm it without retyping.
+  RegisterParams? _unconfirmedRegistration;
+
+  /// True when a registration may or may not have been created and the
+  /// last attempt to find out also got no answer.
+  final registrationUnconfirmed = false.obs;
+
+  /// Changes whenever the forms are cleared (sign-in, sign-out, ...). A
+  /// registration still waiting for the server checks it after every wait
+  /// and drops its result if it changed: it must not save the previous
+  /// member's details or sign them in for someone else.
+  int _registrationAttempt = 0;
+
+  bool _isStale(int attempt) => attempt != _registrationAttempt;
+
   Future<void> register(RegisterParams params) async {
     if (isRegistering.value) return;
-
     isRegistering.value = true;
-
+    registrationUnconfirmed.value = false;
+    final attempt = _registrationAttempt;
     try {
-      // 1. Call register API
       final result = await registerUseCase(params);
-
-      // 2. Save authentication tokens
-      await secureStorage.write(
-        key: AppKeys.accessToken,
-        value: result.tokens.accessToken,
-      );
-
-      await secureStorage.write(
-        key: AppKeys.refreshToken,
-        value: result.tokens.refreshToken,
-      );
-
-      // 3. Send verification email in background
-      unawaited(
-        sendVerificationInBackground(
-          result.tokens.accessToken,
-        ),
-      );
-
-      // 4. Registration succeeded
-      AppErrorMsg.toastSuccess(
-        msg: 'Your account has been created successfully!',
-      );
-
-      // Navigate to Home screen
-      Get.offAllNamed(Routes.HOME);
+      if (_isStale(attempt)) return;
+      await _finishRegistration(result.tokens);
+    } on ApiException catch (e) {
+      if (_isStale(attempt)) return;
+      if (e.statusCode == null) {
+        // No answer: the server may still have created the account (it
+        // sends the verification email before replying). Find out.
+        AppErrorMsg.toastInfo(msg: AppStrings.stillWorking);
+        await _confirmRegistration(params, attempt);
+      } else {
+        AppErrorMsg.toastError(msg: e.toString());
+      }
     } catch (e, st) {
+      if (_isStale(attempt)) return;
       debugPrint('[AUTH] register failed: $e\n$st');
-      AppErrorMsg.toastError(
-        msg: e.toString().replaceFirst('Exception: ', ''),
-      );
+      AppErrorMsg.toastError(msg: e.toString().replaceFirst('Exception: ', ''));
     } finally {
       isRegistering.value = false;
     }
   }
 
-  // MARK: Email Verification
-
-  Future<void> sendVerificationInBackground(String accessToken) async {
+  /// "Try again" after [registrationUnconfirmed].
+  Future<void> retryUnconfirmedRegistration() async {
+    final params = _unconfirmedRegistration;
+    if (params == null || isRegistering.value) return;
+    isRegistering.value = true;
+    registrationUnconfirmed.value = false;
     try {
-      await sendEmailVerificationUseCase(accessToken: accessToken);
-    } catch (_) {
-      // Do not interrupt registration flow if sending verification email fails.
+      await _confirmRegistration(params, _registrationAttempt);
+    } finally {
+      isRegistering.value = false;
     }
+  }
+
+  /// Sends the same registration again. If every identity field is now
+  /// taken, it may be our own first attempt, so sign in with the same
+  /// email and password: success proves the account is ours.
+  Future<void> _confirmRegistration(RegisterParams params, int attempt) async {
+    try {
+      final result = await registerUseCase(params);
+      if (_isStale(attempt)) return;
+      await _finishRegistration(result.tokens);
+      return;
+    } on ApiException catch (e) {
+      if (_isStale(attempt)) return;
+      if (e.statusCode == null) return _markUnconfirmed(params);
+      if (!_allIdentityTaken(e, params)) {
+        _unconfirmedRegistration = null;
+        AppErrorMsg.toastError(msg: e.toString());
+        return;
+      }
+      try {
+        final result = await loginUseCase(LoginParams(
+          identifier: params.email,
+          password: params.password,
+          deviceName: params.deviceName,
+          deviceOs: params.deviceOs,
+        ));
+        if (_isStale(attempt)) return;
+        await _finishRegistration(result.tokens);
+      } on ApiException catch (loginError) {
+        if (_isStale(attempt)) return;
+        if (loginError.statusCode == null) return _markUnconfirmed(params);
+        // Not ours (AUTH_INVALID_CREDENTIALS): show the "already taken"
+        // errors from the register attempt.
+        _unconfirmedRegistration = null;
+        AppErrorMsg.toastError(msg: e.toString());
+      }
+    }
+  }
+
+  bool _allIdentityTaken(ApiException e, RegisterParams params) {
+    if (e.statusCode != 409) return false;
+    final codes = e.details.map((d) => d.code).toSet();
+    return codes.contains('USER_EMAIL_TAKEN') &&
+        codes.contains('USER_USERNAME_TAKEN') &&
+        (params.phone.isEmpty || codes.contains('USER_PHONE_TAKEN'));
+  }
+
+  void _markUnconfirmed(RegisterParams params) {
+    _unconfirmedRegistration = params;
+    registrationUnconfirmed.value = true;
+  }
+
+  Future<void> _finishRegistration(AuthTokens tokens) async {
+    await session.startSession(
+        accessToken: tokens.accessToken, refreshToken: tokens.refreshToken);
+    _unconfirmedRegistration = null;
+    // The server already sent the verification email while registering.
+    AppErrorMsg.toastSuccess(
+        msg: 'Your account has been created successfully!');
+    // Startup decides: verify email, onboarding or Home.
+    clearForms();
+    restartFromStartup();
   }
 
   // MARK: Logout
@@ -435,8 +538,7 @@ class AuthController extends GetxController {
       }
 
       try {
-        await secureStorage.delete(key: AppKeys.accessToken);
-        await secureStorage.delete(key: AppKeys.refreshToken);
+        await session.clear();
       } catch (_) {
         AppErrorMsg.toastError(
           msg: 'Unable to clear session. Please try again.',
@@ -444,7 +546,9 @@ class AuthController extends GetxController {
         return;
       }
 
-      Get.offAllNamed(Routes.LOGIN);
+      // Startup sees no session and opens Sign In.
+      clearForms();
+      restartFromStartup();
     } catch (_) {
       AppErrorMsg.toastError(
         msg: 'Something went wrong. Please try again.',

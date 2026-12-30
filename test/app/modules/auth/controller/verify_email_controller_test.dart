@@ -60,13 +60,13 @@ void main() {
   });
 
   group('verified', () {
-    test('signed in: Home with "Email verified"', () async {
+    test('signed in: Startup with "Email verified"', () async {
       verifyAnswers(verifiedNow);
       final c = build();
       await c.verify();
 
       expect(c.status.value, VerifyEmailStatus.verified);
-      expect(destinations, [(Routes.HOME, AppStrings.emailVerified)]);
+      expect(destinations, [(Routes.STARTUP, AppStrings.emailVerified)]);
     });
 
     test('signed out: Sign In with "please sign in"', () async {
@@ -155,7 +155,7 @@ void main() {
       await c.resend();
 
       expect(c.status.value, VerifyEmailStatus.alreadyVerified);
-      expect(destinations, [(Routes.HOME, AppStrings.emailAlreadyVerified)]);
+      expect(destinations, [(Routes.STARTUP, AppStrings.emailAlreadyVerified)]);
     });
 
     test('rate limit keeps the link screen with a message', () async {

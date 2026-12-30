@@ -12,6 +12,7 @@ import '../../../data/widgets/reusable_text.dart';
 import '../../../data/widgets/reusable_text_field.dart';
 import '../../../routes/app_pages.dart';
 import '../controller/auth_controller.dart';
+import '../controller/phone_number.dart';
 
 class RegisterView extends GetView<AuthController> {
   const RegisterView({super.key});
@@ -21,7 +22,7 @@ class RegisterView extends GetView<AuthController> {
     return ReusableBackground(
       children: [
         ReusableAppBar(
-          title: AppStrings.register,
+          title: '',
           leftIcon: Icons.arrow_back_ios_new,
           leftOnTap: () => Get.back(),
         ),
@@ -71,6 +72,7 @@ class RegisterView extends GetView<AuthController> {
               controller: controller.phoneController,
               keyboardType: TextInputType.phone,
               prefixIcon: Icons.phone_outlined,
+              prefixText: egyptCountryCode,
             ),
 
             // Password Input
@@ -127,10 +129,26 @@ class RegisterView extends GetView<AuthController> {
                         ),
                       ),
                     )
-                  : ReusableButton(
-                      title: AppStrings.register,
-                      onTap: controller.onRegisterPressed,
-                    ),
+                  : controller.registrationUnconfirmed.value
+                      ? Column(
+                          children: [
+                            const ReusableText(
+                              text: AppStrings.registrationUnconfirmed,
+                              fontSize: 13,
+                              textColor: AppColors.errorColor,
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: 10.h),
+                            ReusableButton(
+                              title: AppStrings.tryAgain,
+                              onTap: controller.retryUnconfirmedRegistration,
+                            ),
+                          ],
+                        )
+                      : ReusableButton(
+                          title: AppStrings.register,
+                          onTap: controller.onRegisterPressed,
+                        ),
             ),
 
             SizedBox(height: 15.h),

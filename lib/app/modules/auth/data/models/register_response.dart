@@ -29,7 +29,8 @@ class RegisterResponse {
           email: u['email'].toString(),
           isEmailVerified: u['isEmailVerified'] as bool? ?? false,
           phone: u['phone']?.toString(),
-          createdAt: date(u['createdAt'])),
+          createdAt: date(u['createdAt']),
+          isOnboarded: u['isOnboarded'] as bool? ?? false),
       tokens: AuthTokens(
           tokenType: t['tokenType'].toString(),
           accessToken: t['accessToken'].toString(),
