@@ -19,7 +19,15 @@ import 'package:flash_trainer_app_bloc/app/modules/auth/domain/repositories/auth
 
 /// Session store kept in memory.
 class FakeSessionStorage implements SessionStorage {
-  FakeSessionStorage({this.accessToken, this.refreshToken});
+  FakeSessionStorage({this.accessToken, this.refreshToken}) {
+    if (accessToken != null) tokenSessions[accessToken!] = generation;
+  }
+
+  /// Which session each known access token belongs to.
+  final tokenSessions = <String, int>{};
+
+  @override
+  int? generationOf(String accessToken) => tokenSessions[accessToken];
 
   String? accessToken;
   String? refreshToken;
@@ -44,6 +52,9 @@ class FakeSessionStorage implements SessionStorage {
     saveCalls++;
     this.accessToken = accessToken;
     this.refreshToken = refreshToken;
+    tokenSessions
+      ..clear()
+      ..[accessToken] = generation;
   }
 
   @override
@@ -54,6 +65,7 @@ class FakeSessionStorage implements SessionStorage {
   }) async {
     if (generation != this.generation) return false;
     saveCalls++;
+    tokenSessions[accessToken] = generation;
     this.accessToken = accessToken;
     this.refreshToken = refreshToken;
     return true;
@@ -67,6 +79,7 @@ class FakeSessionStorage implements SessionStorage {
   Future<void> clear() async {
     generation++;
     clearCalls++;
+    tokenSessions.clear();
     accessToken = null;
     refreshToken = null;
   }

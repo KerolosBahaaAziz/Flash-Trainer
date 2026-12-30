@@ -102,4 +102,33 @@ void main() {
 
     expect(await storage.hasSession(), isFalse);
   });
+
+  test('knows which session a token belongs to', () async {
+    await storage.startSession(accessToken: 'a-A', refreshToken: 'r-A');
+    final sessionA = storage.generation;
+    expect(storage.generationOf('a-A'), sessionA);
+
+    await storage.saveRenewedTokens(
+        generation: sessionA, accessToken: 'a-A2', refreshToken: 'r-A2');
+    expect(storage.generationOf('a-A2'), sessionA);
+
+    await storage.clear();
+    await storage.startSession(accessToken: 'a-B', refreshToken: 'r-B');
+    expect(storage.generationOf('a-A'), isNull); // from a past session
+    expect(storage.generationOf('a-A2'), isNull);
+    expect(storage.generationOf('a-B'), storage.generation);
+  });
+
+  test('a token saved before this app run belongs to the current session',
+      () async {
+    FlutterSecureStorage.setMockInitialValues({
+      AppKeys.accessToken: 'saved-a',
+      AppKeys.refreshToken: 'saved-r',
+    });
+    storage = SessionStorage();
+
+    expect(storage.generationOf('saved-a'), isNull); // not read yet
+    await storage.readAccessToken();
+    expect(storage.generationOf('saved-a'), storage.generation);
+  });
 }

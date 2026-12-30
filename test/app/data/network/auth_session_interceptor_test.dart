@@ -266,6 +266,23 @@ void main() {
       expect(sessionEndedCalls, 0);
     });
 
+    test(
+        'a token read before switching accounts is not replayed as the new one',
+        () async {
+      // A's token was read, then B signed in before the request went out.
+      await storage.clear();
+      await storage.startSession(
+          accessToken: 'b-access', refreshToken: 'b-refresh');
+
+      await expectLater(
+          get('a', token: 'old-access'), throwsA(isA<DioException>()));
+
+      expect(server.authHeaders, ['Bearer old-access']); // never replayed
+      expect(server.refreshCalls, 0);
+      expect(storage.accessToken, 'b-access');
+      expect(sessionEndedCalls, 0);
+    });
+
     test('a renewal that finishes after sign-out is not saved', () async {
       server.whileRefreshing = () => storage.clear(); // signed out meanwhile
 

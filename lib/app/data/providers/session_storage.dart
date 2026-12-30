@@ -10,8 +10,10 @@ import '../values/keys.dart';
 /// Tokens live only in secure storage (constitution IV). "Signed in on this
 /// phone" means an access token is saved; it is not checked for expiry here.
 ///
-/// Every sign-in and sign-out starts a new [generation]. A request records
-/// the generation it was sent in, so a late answer from a previous session
+/// Every sign-in and sign-out starts a new [generation], and each access
+/// token is remembered with the generation it belongs to ([generationOf]).
+/// A request is matched to a session by the token it actually carries, not
+/// by when it was sent, so a late answer from a previous session
 /// (e.g. account A's request finishing after B signed in) can be told apart
 /// and must not change the current one: see [saveRenewedTokens] and
 /// [clearIfCurrent]. All writes run one at a time, so such a check and the
@@ -27,10 +29,27 @@ class SessionStorage {
   static bool _writing = false;
   static final _waiting = Queue<Completer<void>>();
 
+  /// Which session each known access token belongs to. Only the current
+  /// session's tokens are kept; any other token counts as from the past.
+  static final _tokenSessions = <String, int>{};
+
   /// Which session is current; changes on every sign-in and sign-out.
   int get generation => _generation;
 
-  Future<String?> readAccessToken() => _storage.read(key: AppKeys.accessToken);
+  Future<String?> readAccessToken() async {
+    final before = _generation;
+    final token = await _storage.read(key: AppKeys.accessToken);
+    // Saved before this app run (or read for the first time): it belongs to
+    // the current session, unless a sign-in or sign-out ran during the read.
+    if (token != null && token.isNotEmpty && before == _generation) {
+      _tokenSessions.putIfAbsent(token, () => before);
+    }
+    return token;
+  }
+
+  /// The session [accessToken] belongs to, or null when it is not the
+  /// current session's (signed out since, or never seen).
+  int? generationOf(String accessToken) => _tokenSessions[accessToken];
 
   Future<String?> readRefreshToken() =>
       _storage.read(key: AppKeys.refreshToken);
@@ -41,8 +60,11 @@ class SessionStorage {
     required String refreshToken,
   }) =>
       _serial(() async {
-        _generation++;
         await _write(accessToken, refreshToken);
+        _generation++;
+        _tokenSessions
+          ..clear()
+          ..[accessToken] = _generation;
       });
 
   /// Saves a renewed pair for the session [generation] was taken from.
@@ -56,6 +78,7 @@ class SessionStorage {
       _serial(() async {
         if (generation != _generation) return false;
         await _write(accessToken, refreshToken);
+        _tokenSessions[accessToken] = generation;
         return true;
       });
 
@@ -66,18 +89,25 @@ class SessionStorage {
 
   /// Removes the saved session (sign-out, account deleted, password reset).
   Future<void> clear() => _serial(() async {
-        _generation++;
         await _delete();
+        _endGeneration();
       });
 
   /// Removes the saved session only if it is still the one [generation]
   /// was taken from and something is saved. Returns whether it did.
   Future<bool> clearIfCurrent(int generation) => _serial(() async {
         if (generation != _generation || !await hasSession()) return false;
-        _generation++;
         await _delete();
+        _endGeneration();
         return true;
       });
+
+  /// The disk changes before the generation does, so a read running
+  /// alongside never links an old token to the new session.
+  static void _endGeneration() {
+    _generation++;
+    _tokenSessions.clear();
+  }
 
   Future<void> _write(String accessToken, String refreshToken) async {
     await _storage.write(key: AppKeys.accessToken, value: accessToken);

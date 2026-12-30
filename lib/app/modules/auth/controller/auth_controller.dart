@@ -247,7 +247,7 @@ class AuthController extends GetxController {
     isDeletingAccount.value = true;
 
     try {
-      final accessToken = await secureStorage.read(key: 'accessToken');
+      final accessToken = await session.readAccessToken();
 
       if (accessToken == null || accessToken.isEmpty) {
         AppErrorMsg.toastError(msg: 'Session expired. Please log in again.');

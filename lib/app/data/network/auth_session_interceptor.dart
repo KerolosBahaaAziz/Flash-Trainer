@@ -20,8 +20,8 @@ import 'api_endpoints.dart';
 /// called once. A lost connection, 429 or 5xx during the refresh keeps the
 /// session and fails the request with that error, not with a 401.
 ///
-/// Each request records the session it was sent in
-/// ([SessionStorage.generation]). An answer that arrives after a sign-out or
+/// Each request is tied to the session its token belongs to
+/// ([SessionStorage.generationOf]). An answer that arrives after a sign-out or
 /// a sign-in to another account is passed on untouched: no retry with the
 /// new account's token, no refresh, and the newer session is never saved
 /// over or cleared.
@@ -50,7 +50,15 @@ class AuthSessionInterceptor extends QueuedInterceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    options.extra[_generationKey] ??= storage.generation;
+    // The session is the one the token belongs to, not the one current now:
+    // the token may have been read before a sign-out or a sign-in to another
+    // account. A token from no current session gets no number, so its 401s
+    // are passed on untouched.
+    final header = options.headers['Authorization'];
+    if (header is String && header.startsWith(_bearer)) {
+      final generation = storage.generationOf(header.substring(_bearer.length));
+      if (generation != null) options.extra[_generationKey] = generation;
+    }
     handler.next(options);
   }
 
