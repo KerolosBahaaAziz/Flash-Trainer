@@ -122,7 +122,9 @@ class AuthController extends GetxController {
     ]) {
       field.clear();
     }
-    // The pending registration holds the previous member's password.
+    // The pending registration holds the previous member's password, and
+    // one still waiting for the server must not bring it back.
+    _registrationAttempt++;
     _unconfirmedRegistration = null;
     registrationUnconfirmed.value = false;
   }
@@ -404,23 +406,35 @@ class AuthController extends GetxController {
   /// last attempt to find out also got no answer.
   final registrationUnconfirmed = false.obs;
 
+  /// Changes whenever the forms are cleared (sign-in, sign-out, ...). A
+  /// registration still waiting for the server checks it after every wait
+  /// and drops its result if it changed: it must not save the previous
+  /// member's details or sign them in for someone else.
+  int _registrationAttempt = 0;
+
+  bool _isStale(int attempt) => attempt != _registrationAttempt;
+
   Future<void> register(RegisterParams params) async {
     if (isRegistering.value) return;
     isRegistering.value = true;
     registrationUnconfirmed.value = false;
+    final attempt = _registrationAttempt;
     try {
       final result = await registerUseCase(params);
+      if (_isStale(attempt)) return;
       await _finishRegistration(result.tokens);
     } on ApiException catch (e) {
+      if (_isStale(attempt)) return;
       if (e.statusCode == null) {
         // No answer: the server may still have created the account (it
         // sends the verification email before replying). Find out.
         AppErrorMsg.toastInfo(msg: AppStrings.stillWorking);
-        await _confirmRegistration(params);
+        await _confirmRegistration(params, attempt);
       } else {
         AppErrorMsg.toastError(msg: e.toString());
       }
     } catch (e, st) {
+      if (_isStale(attempt)) return;
       debugPrint('[AUTH] register failed: $e\n$st');
       AppErrorMsg.toastError(msg: e.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -435,7 +449,7 @@ class AuthController extends GetxController {
     isRegistering.value = true;
     registrationUnconfirmed.value = false;
     try {
-      await _confirmRegistration(params);
+      await _confirmRegistration(params, _registrationAttempt);
     } finally {
       isRegistering.value = false;
     }
@@ -444,12 +458,14 @@ class AuthController extends GetxController {
   /// Sends the same registration again. If every identity field is now
   /// taken, it may be our own first attempt, so sign in with the same
   /// email and password: success proves the account is ours.
-  Future<void> _confirmRegistration(RegisterParams params) async {
+  Future<void> _confirmRegistration(RegisterParams params, int attempt) async {
     try {
       final result = await registerUseCase(params);
+      if (_isStale(attempt)) return;
       await _finishRegistration(result.tokens);
       return;
     } on ApiException catch (e) {
+      if (_isStale(attempt)) return;
       if (e.statusCode == null) return _markUnconfirmed(params);
       if (!_allIdentityTaken(e, params)) {
         _unconfirmedRegistration = null;
@@ -463,8 +479,10 @@ class AuthController extends GetxController {
           deviceName: params.deviceName,
           deviceOs: params.deviceOs,
         ));
+        if (_isStale(attempt)) return;
         await _finishRegistration(result.tokens);
       } on ApiException catch (loginError) {
+        if (_isStale(attempt)) return;
         if (loginError.statusCode == null) return _markUnconfirmed(params);
         // Not ours (AUTH_INVALID_CREDENTIALS): show the "already taken"
         // errors from the register attempt.

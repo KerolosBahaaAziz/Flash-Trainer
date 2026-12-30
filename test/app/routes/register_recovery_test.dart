@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flash_trainer_app_bloc/app/data/network/api_exception.dart';
 import 'package:flash_trainer_app_bloc/app/data/providers/session_storage.dart';
 import 'package:flash_trainer_app_bloc/app/data/values/strings.dart';
@@ -226,5 +228,50 @@ void main() {
 
     expect(controller.registrationUnconfirmed.value, isFalse);
     expect(calls, ['register', 'register']); // nothing sent again
+  });
+
+  flow('forms cleared while the check is still waiting: nothing comes back',
+      (tester) async {
+    final pending = Completer<RegisterResult>();
+    var registerCalls = 0;
+    auth.onRegister = (RegisterParams p) {
+      calls.add('register');
+      registerCalls++;
+      return registerCalls == 1 ? Future.error(timeout) : pending.future;
+    };
+    final controller = await openRegister(tester);
+
+    final registering = controller.register(params);
+    await tester.pump();
+    // Someone signs in and out while the check waits.
+    controller.clearForms();
+    pending.completeError(timeout); // the check then times out
+    await registering;
+    await tester.pumpAndSettle();
+
+    expect(controller.registrationUnconfirmed.value, isFalse);
+    await controller.retryUnconfirmedRegistration();
+    expect(calls, ['register', 'register']); // nothing sent again
+  });
+
+  flow('forms cleared while the check is waiting: no session is started',
+      (tester) async {
+    final pending = Completer<RegisterResult>();
+    var registerCalls = 0;
+    auth.onRegister = (RegisterParams p) {
+      registerCalls++;
+      return registerCalls == 1 ? Future.error(timeout) : pending.future;
+    };
+    final controller = await openRegister(tester);
+
+    final registering = controller.register(params);
+    await tester.pump();
+    controller.clearForms();
+    pending.complete(RegisterResult(user: user, tokens: tokens));
+    await registering;
+    await tester.pumpAndSettle();
+
+    expect(await SessionStorage().readAccessToken(), isNull);
+    expect(Get.currentRoute, Routes.REGISTER);
   });
 }
