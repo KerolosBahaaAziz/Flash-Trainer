@@ -56,7 +56,7 @@ class _StartTrainingSetupViewState extends State<StartTrainingSetupView> {
               if (controller.currentStep.value < 4) {
                 controller.nextStep();
               } else {
-                //controller.startTraining();
+                controller.startTraining();
                 debugPrint(controller.buildBluetoothPayloadForSelectedMode());
               }
             },
