@@ -1,7 +1,36 @@
+import 'dart:async';
+
 import 'package:flash_trainer_app_bloc/app/data/providers/session_storage.dart';
 import 'package:flash_trainer_app_bloc/app/data/values/keys.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Secure storage that can hold the refresh-token write, to look at the
+/// moment between a sign-in's two writes.
+class GatedSecureStorage extends FlutterSecureStorage {
+  GatedSecureStorage();
+
+  Completer<void>? holdRefreshWrite;
+  bool failRefreshWrite = false;
+
+  @override
+  Future<void> write({
+    required String key,
+    required String? value,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (key == AppKeys.refreshToken) {
+      await holdRefreshWrite?.future;
+      if (failRefreshWrite) throw Exception('disk full');
+    }
+    return super.write(key: key, value: value);
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -130,5 +159,47 @@ void main() {
     expect(storage.generationOf('saved-a'), isNull); // not read yet
     await storage.readAccessToken();
     expect(storage.generationOf('saved-a'), storage.generation);
+  });
+
+  group('while a sign-in is writing its tokens', () {
+    late GatedSecureStorage disk;
+
+    setUp(() async {
+      disk = GatedSecureStorage();
+      storage = SessionStorage(secureStorage: disk);
+      await storage.startSession(accessToken: 'a-A', refreshToken: 'r-A');
+    });
+
+    test('the old session has already ended', () async {
+      final sessionA = storage.generation;
+      disk.holdRefreshWrite = Completer<void>();
+
+      final signIn =
+          storage.startSession(accessToken: 'a-B', refreshToken: 'r-B');
+      await pumpEventQueue(); // B's access token is written, refresh held
+
+      expect(storage.generation, isNot(sessionA));
+      // A read in the gap returns B's token but links it to no session.
+      expect(await storage.readAccessToken(), 'a-B');
+      expect(storage.generationOf('a-B'), isNull);
+      expect(storage.generationOf('a-A'), isNull);
+
+      disk.holdRefreshWrite!.complete();
+      await signIn;
+      expect(storage.generationOf('a-B'), storage.generation);
+    });
+
+    test('a failed write links the saved token to no session', () async {
+      final sessionA = storage.generation;
+      disk.failRefreshWrite = true;
+
+      await expectLater(
+          storage.startSession(accessToken: 'a-B', refreshToken: 'r-B'),
+          throwsException);
+
+      expect(storage.generation, isNot(sessionA));
+      expect(storage.generationOf('a-B'), isNull);
+      expect(storage.generationOf('a-A'), isNull);
+    });
   });
 }

@@ -89,8 +89,12 @@ class AuthSessionInterceptor extends QueuedInterceptor {
     }
 
     var token = await storage.readAccessToken();
-    // The session ended, or changed, while reading.
-    if (token == null || token.isEmpty || generation != storage.generation) {
+    // Only ever retry with a token of the request's own session: the one
+    // saved now may already be another account's (e.g. mid sign-in).
+    if (token == null ||
+        token.isEmpty ||
+        generation != storage.generation ||
+        storage.generationOf(token) != generation) {
       return handler.next(err);
     }
 

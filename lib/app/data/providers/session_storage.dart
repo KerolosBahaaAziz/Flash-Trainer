@@ -18,6 +18,12 @@ import '../values/keys.dart';
 /// and must not change the current one: see [saveRenewedTokens] and
 /// [clearIfCurrent]. All writes run one at a time, so such a check and the
 /// write that follows can't be interleaved with a sign-in or sign-out.
+///
+/// Invariant: a sign-in or sign-out moves to the next generation and forgets
+/// every known token *before* it touches the disk. While it writes, a token
+/// read is linked to no session; the new token is linked to the new
+/// generation only once both writes succeed. So no request of the old
+/// session can match a token of the new one, at any moment.
 class SessionStorage {
   SessionStorage({FlutterSecureStorage? secureStorage})
       : _storage = secureStorage ?? const FlutterSecureStorage();
@@ -27,6 +33,9 @@ class SessionStorage {
   // Shared by every instance: several parts of the app create their own.
   static int _generation = 0;
   static bool _writing = false;
+
+  /// True while a sign-in or sign-out changes the saved tokens.
+  static bool _switching = false;
   static final _waiting = Queue<Completer<void>>();
 
   /// Which session each known access token belongs to. Only the current
@@ -38,10 +47,15 @@ class SessionStorage {
 
   Future<String?> readAccessToken() async {
     final before = _generation;
+    final switchingBefore = _switching;
     final token = await _storage.read(key: AppKeys.accessToken);
     // Saved before this app run (or read for the first time): it belongs to
     // the current session, unless a sign-in or sign-out ran during the read.
-    if (token != null && token.isNotEmpty && before == _generation) {
+    if (token != null &&
+        token.isNotEmpty &&
+        before == _generation &&
+        !switchingBefore &&
+        !_switching) {
       _tokenSessions.putIfAbsent(token, () => before);
     }
     return token;
@@ -59,13 +73,11 @@ class SessionStorage {
     required String accessToken,
     required String refreshToken,
   }) =>
-      _serial(() async {
-        await _write(accessToken, refreshToken);
-        _generation++;
-        _tokenSessions
-          ..clear()
-          ..[accessToken] = _generation;
-      });
+      _serial(() => _switchSession(() async {
+            await _write(accessToken, refreshToken);
+            // Only once both are saved does the token belong to the session.
+            _tokenSessions[accessToken] = _generation;
+          }));
 
   /// Saves a renewed pair for the session [generation] was taken from.
   /// Returns false, saving nothing, when that session has since ended. The
@@ -88,25 +100,28 @@ class SessionStorage {
   }
 
   /// Removes the saved session (sign-out, account deleted, password reset).
-  Future<void> clear() => _serial(() async {
-        await _delete();
-        _endGeneration();
-      });
+  Future<void> clear() => _serial(() => _switchSession(_delete));
 
   /// Removes the saved session only if it is still the one [generation]
   /// was taken from and something is saved. Returns whether it did.
   Future<bool> clearIfCurrent(int generation) => _serial(() async {
         if (generation != _generation || !await hasSession()) return false;
-        await _delete();
-        _endGeneration();
+        await _switchSession(_delete);
         return true;
       });
 
-  /// The disk changes before the generation does, so a read running
-  /// alongside never links an old token to the new session.
-  static void _endGeneration() {
+  /// Ends the current session before [change] touches the disk (see the
+  /// class invariant). If [change] fails, the old session stays ended and
+  /// whatever is on disk is linked to no session.
+  static Future<void> _switchSession(Future<void> Function() change) async {
     _generation++;
     _tokenSessions.clear();
+    _switching = true;
+    try {
+      await change();
+    } finally {
+      _switching = false;
+    }
   }
 
   Future<void> _write(String accessToken, String refreshToken) async {

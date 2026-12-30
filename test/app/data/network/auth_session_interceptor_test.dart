@@ -283,6 +283,20 @@ void main() {
       expect(sessionEndedCalls, 0);
     });
 
+    test("is not retried with a token another sign-in is still saving",
+        () async {
+      server.whileRequestPending = () async {
+        // B's sign-in has written its access token but isn't done yet: the
+        // token is on disk but belongs to no session so far.
+        storage.accessToken = 'b-access';
+      };
+
+      await expectLater(get('a'), throwsA(isA<DioException>()));
+
+      expect(server.authHeaders, ['Bearer old-access']); // never replayed
+      expect(server.refreshCalls, 0);
+    });
+
     test('a renewal that finishes after sign-out is not saved', () async {
       server.whileRefreshing = () => storage.clear(); // signed out meanwhile
 
