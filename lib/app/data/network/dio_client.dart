@@ -5,7 +5,8 @@ import 'api_endpoints.dart';
 import 'api_log_interceptor.dart';
 
 class DioClient {
-  DioClient()
+  /// [interceptors] run after the debug logger, e.g. session renewal.
+  DioClient({List<Interceptor> interceptors = const []})
       : dio = Dio(
           BaseOptions(
             baseUrl: ApiEndpoints.baseUrl,
@@ -19,6 +20,7 @@ class DioClient {
           ),
         ) {
     if (kDebugMode) dio.interceptors.add(ApiLogInterceptor());
+    dio.interceptors.addAll(interceptors);
   }
 
   final Dio dio;

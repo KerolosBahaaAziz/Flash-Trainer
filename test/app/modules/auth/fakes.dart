@@ -19,13 +19,57 @@ import 'package:flash_trainer_app_bloc/app/modules/auth/domain/repositories/auth
 
 /// Session store kept in memory.
 class FakeSessionStorage implements SessionStorage {
-  FakeSessionStorage({this.accessToken});
+  FakeSessionStorage({this.accessToken, this.refreshToken}) {
+    if (accessToken != null) tokenSessions[accessToken!] = generation;
+  }
+
+  /// Which session each known access token belongs to.
+  final tokenSessions = <String, int>{};
+
+  @override
+  int? generationOf(String accessToken) => tokenSessions[accessToken];
 
   String? accessToken;
+  String? refreshToken;
   int clearCalls = 0;
+  int saveCalls = 0;
 
   @override
   Future<String?> readAccessToken() async => accessToken;
+
+  @override
+  Future<String?> readRefreshToken() async => refreshToken;
+
+  @override
+  int generation = 0;
+
+  @override
+  Future<void> startSession({
+    required String accessToken,
+    required String refreshToken,
+  }) async {
+    generation++;
+    saveCalls++;
+    this.accessToken = accessToken;
+    this.refreshToken = refreshToken;
+    tokenSessions
+      ..clear()
+      ..[accessToken] = generation;
+  }
+
+  @override
+  Future<bool> saveRenewedTokens({
+    required int generation,
+    required String accessToken,
+    required String refreshToken,
+  }) async {
+    if (generation != this.generation) return false;
+    saveCalls++;
+    tokenSessions[accessToken] = generation;
+    this.accessToken = accessToken;
+    this.refreshToken = refreshToken;
+    return true;
+  }
 
   @override
   Future<bool> hasSession() async =>
@@ -33,8 +77,18 @@ class FakeSessionStorage implements SessionStorage {
 
   @override
   Future<void> clear() async {
+    generation++;
     clearCalls++;
+    tokenSessions.clear();
     accessToken = null;
+    refreshToken = null;
+  }
+
+  @override
+  Future<bool> clearIfCurrent(int generation) async {
+    if (generation != this.generation || !await hasSession()) return false;
+    await clear();
+    return true;
   }
 }
 
@@ -91,6 +145,8 @@ class FakeAuthRepository implements AuthRepository {
   Future<EmailVerificationResult> Function(String token)? onConfirmEmail;
   Future<void> Function(String accessToken)? onSendVerification;
   Future<BaseResponse> Function(String email)? onForgetPassword;
+  Future<RegisterResult> Function(RegisterParams params)? onRegister;
+  Future<LoginResult> Function(LoginParams params)? onLogin;
 
   @override
   Future<EmailVerificationResult> confirmEmailVerification(String token) =>
@@ -114,10 +170,11 @@ class FakeAuthRepository implements AuthRepository {
   Future<BaseResponse> deleteAccount(String password, String accessToken) =>
       throw UnimplementedError();
   @override
-  Future<LoginResult> login(LoginParams params) => throw UnimplementedError();
+  Future<LoginResult> login(LoginParams params) =>
+      onLogin?.call(params) ?? (throw UnimplementedError());
   @override
   Future<void> logout(String refreshToken) => throw UnimplementedError();
   @override
   Future<RegisterResult> register(RegisterParams params) =>
-      throw UnimplementedError();
+      onRegister?.call(params) ?? (throw UnimplementedError());
 }
