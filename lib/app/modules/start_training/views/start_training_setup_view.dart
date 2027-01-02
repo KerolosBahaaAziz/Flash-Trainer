@@ -57,6 +57,7 @@ class _StartTrainingSetupViewState extends State<StartTrainingSetupView> {
                 controller.nextStep();
               } else {
                 controller.startTraining();
+                debugPrint(controller.buildBluetoothPayloadForSelectedMode());
               }
             },
           ),
